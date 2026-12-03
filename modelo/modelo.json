@@ -184,7 +184,7 @@
   },
   "ransomware": {
     "nombre": "ransomware",
-    "descripcion": "Los sospechosos: ransomware inventados con nombres de dioses griegos.",
+    "descripcion": "Los sospechosos: ransomware inventados con nombres de dioses griegos. Cinco rasgos exactos: familia, vector de entrada, lenguaje, moneda del rescate y extensión de cifrado.",
     "campos": [
       {
         "nombre": "id",
@@ -220,15 +220,6 @@
       {
         "nombre": "extension_cifrado",
         "tipo": "VARCHAR(10)",
-        "obligatorio": true
-      },
-      {
-        "nombre": "rescate_pedido",
-        "tipo": "DECIMAL(12,2)"
-      },
-      {
-        "nombre": "cifra_copias",
-        "tipo": "BOOLEAN",
         "obligatorio": true
       }
     ],
@@ -531,6 +522,45 @@
       {
         "campo": "asset_id",
         "tabla": "asset",
+        "campoDestino": "id"
+      }
+    ]
+  },
+  "orden_captura": {
+    "nombre": "orden_captura",
+    "descripcion": "La orden emitida contra un sospechoso.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "mision_id",
+        "tipo": "INTEGER",
+        "obligatorio": true,
+        "unico": true
+      },
+      {
+        "nombre": "ransomware_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "emitida_en",
+        "tipo": "TIMESTAMP",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "mision_id",
+        "tabla": "mision",
+        "campoDestino": "id"
+      },
+      {
+        "campo": "ransomware_id",
+        "tabla": "ransomware",
         "campoDestino": "id"
       }
     ]

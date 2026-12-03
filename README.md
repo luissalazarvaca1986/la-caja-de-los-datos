@@ -22,7 +22,10 @@ entidad-relación**:
 - Tabla correcta y acertijo resuelto: el virus huye, el SOC lo sigue y la
   tabla queda **protegida**. Si viajas a la tabla equivocada, el virus
   **cifra** la tabla donde estaba.
-- **Ganas** con cinco encuentros. **Pierdes** si gastas diez viajes.
+- Cada encuentro revela un **rasgo** del virus. Tú anotas los rasgos, filtras
+  la tabla de sospechosos y emites la **orden de captura**.
+- **Ganas** al quinto encuentro con la orden correcta. **Pierdes** si la orden
+  es de otro sospechoso, si no la emitiste o si gastas diez viajes.
 
 Cada partida es un caso nuevo: el ransomware y su ruta se sortean al empezar.
 
