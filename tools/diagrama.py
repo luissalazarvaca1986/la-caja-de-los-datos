@@ -35,7 +35,7 @@ def nodo(t, fks):
 def main():
     with open(MODELO, encoding="utf-8") as f:
         modelo = json.load(f)
-    lineas = ['digraph modelo {', '  graph [rankdir=LR, fontname="Helvetica", label="¿Dónde en mi PC coloco mis datos? — modelo entidad-relación (PK clave primaria · NN obligatorio · U único · cursiva: clave foránea)", labelloc=t, fontsize=16];',
+    lineas = ['digraph modelo {', '  graph [rankdir=LR, fontname="Helvetica", label=<<B>¿Dónde en mi PC coloco mis datos?</B>>, labelloc=t, fontsize=16];',
               '  node [shape=plain, fontname="Helvetica", fontsize=10];',
               '  edge [arrowhead=crow, arrowtail=none, color="#555555"];']
     for t in modelo.values():
