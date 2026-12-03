@@ -16,11 +16,13 @@ entidad-relación**:
 
 - Las **pistas de ruta** hablan de la estructura de la tabla siguiente: su
   nombre, sus campos, el tipo de un campo, la longitud de un `VARCHAR`…
-- Las **pistas del virus** te permiten identificarlo en la base de
-  sospechosos y emitir la **orden de captura**.
-- Cada viaje acertado **protege** la tabla a la que llegas.
-- **Ganas** con cinco viajes acertados y la orden de captura correcta.
-  **Pierdes** si acusas mal, si lo capturas sin orden o si gastas diez viajes.
+- En cada viaje eliges entre **tres destinos**, y en cada tabla resuelves un
+  **acertijo** de bases de datos (escoge la sentencia, selecciona el
+  concepto…).
+- Tabla correcta y acertijo resuelto: el virus huye, el SOC lo sigue y la
+  tabla queda **protegida**. Si viajas a la tabla equivocada, el virus
+  **cifra** la tabla donde estaba.
+- **Ganas** con cinco encuentros. **Pierdes** si gastas diez viajes.
 
 Cada partida es un caso nuevo: el ransomware y su ruta se sortean al empezar.
 

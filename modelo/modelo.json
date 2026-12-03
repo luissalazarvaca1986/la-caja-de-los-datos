@@ -182,45 +182,6 @@
       }
     ]
   },
-  "orden_captura": {
-    "nombre": "orden_captura",
-    "descripcion": "La orden emitida contra un sospechoso.",
-    "campos": [
-      {
-        "nombre": "id",
-        "tipo": "INTEGER",
-        "pk": true
-      },
-      {
-        "nombre": "mision_id",
-        "tipo": "INTEGER",
-        "obligatorio": true,
-        "unico": true
-      },
-      {
-        "nombre": "ransomware_id",
-        "tipo": "INTEGER",
-        "obligatorio": true
-      },
-      {
-        "nombre": "emitida_en",
-        "tipo": "TIMESTAMP",
-        "obligatorio": true
-      }
-    ],
-    "relaciones": [
-      {
-        "campo": "mision_id",
-        "tabla": "mision",
-        "campoDestino": "id"
-      },
-      {
-        "campo": "ransomware_id",
-        "tabla": "ransomware",
-        "campoDestino": "id"
-      }
-    ]
-  },
   "ransomware": {
     "nombre": "ransomware",
     "descripcion": "Los sospechosos: ransomware inventados con nombres de dioses griegos.",
