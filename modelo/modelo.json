@@ -198,6 +198,11 @@
         "unico": true
       },
       {
+        "nombre": "descripcion",
+        "tipo": "TEXT",
+        "obligatorio": true
+      },
+      {
         "nombre": "familia_id",
         "tipo": "INTEGER",
         "obligatorio": true
