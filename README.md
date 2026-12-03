@@ -26,8 +26,10 @@ Cada partida es un caso nuevo: el ransomware y su ruta se sortean al empezar.
 
 ## Stack
 
-Web nativa ---HTML, CSS y JavaScript, sin frameworks--- y **SQLite** en el
-navegador. Nada de servidores.
+Web nativa ---HTML, CSS y JavaScript, sin frameworks---. Todo se guarda en
+**IndexedDB**, la base de datos que trae el navegador. Las consultas SQL que
+escribe el jugador las ejecuta un **intérprete SQL propio** escrito en
+JavaScript. Nada de servidores.
 
 ## Jugar
 
