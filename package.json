@@ -1,0 +1,8 @@
+{
+  "name": "la-caja-de-los-datos",
+  "version": "0.0.1",
+  "description": "Juego del libro «¿Dónde en mi PC coloco mis datos?»: perseguir a un ransomware por el diagrama entidad-relación de una base SQLite.",
+  "type": "module",
+  "author": "Luis Alfonso Salazar Vaca",
+  "license": "MIT"
+}
