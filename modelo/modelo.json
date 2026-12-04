@@ -78,6 +78,10 @@
   "viaje": {
     "nombre": "viaje",
     "descripcion": "Cada viaje del analista por el diagrama.",
+    "nombranTablas": [
+      "tabla_origen",
+      "tabla_destino"
+    ],
     "campos": [
       {
         "nombre": "id",
@@ -121,6 +125,9 @@
   "proteccion": {
     "nombre": "proteccion",
     "descripcion": "Tablas protegidas en una misión.",
+    "nombranTablas": [
+      "tabla"
+    ],
     "campos": [
       {
         "nombre": "id",

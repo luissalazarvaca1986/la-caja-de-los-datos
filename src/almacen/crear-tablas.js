@@ -5,7 +5,8 @@
 // PRIMARY KEY, y un índice único por cada columna UNIQUE: IndexedDB rechaza
 // por sí mismo la escritura que repetiría su valor. Lo que IndexedDB no sabe
 // hacer ---tipos, longitudes, NOT NULL, DEFAULT--- lo hace cumplir el juego al
-// guardar (almacen/guardar.js, capítulo 5); REFERENCES, el capítulo 6.
+// guardar (almacen/guardar.js, capítulo 5), y REFERENCES también
+// (almacen/referencias.js, capítulo 6).
 // Capítulo 4; el capítulo 8 explica IndexedDB por dentro, y el 12, los
 // índices.
 
@@ -53,7 +54,13 @@ export async function crearTablas(fabrica, nombreBase, ddl, existentes = []) {
     const db = peticion.result;
     for (const t of tablas) {
       if (db.objectStoreNames.contains(t.nombre)) throw new ErrorSQL(`La tabla «${t.nombre}» ya existe`);
-      const almacen = db.createObjectStore(t.nombre, { keyPath: t.campos.find(c => c.pk).nombre });
+      // Clave primaria entera: el generador de claves de IndexedDB pone la que
+      // no venga (empieza en 1, es de cada almacén y nunca baja). Capítulo 6.
+      const pk = t.campos.find(c => c.pk);
+      const almacen = db.createObjectStore(t.nombre, {
+        keyPath: pk.nombre,
+        autoIncrement: pk.tipo === "INTEGER" || pk.tipo === "SMALLINT",
+      });
       for (const c of t.campos.filter(c => c.unico))
         almacen.createIndex(c.nombre, c.nombre, { unique: true });
     }

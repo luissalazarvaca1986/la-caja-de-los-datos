@@ -33,6 +33,8 @@ async function baseDelJuego() {
   return { db, tabla: (n) => tablas.find(t => t.nombre === n) };
 }
 
+const guardar = (db, tabla, fila) => guardarFila(db, tabla, fila, { modelo });
+
 const ponerSinComprobar = (db, almacen, objeto) => new Promise((ok, mal) => {
   const tx = db.transaction(almacen, "readwrite");
   tx.objectStore(almacen).put(objeto);
@@ -51,11 +53,11 @@ test("IndexedDB guarda, sin quejarse, una fila que no cumple su CREATE TABLE", a
 
 test("la misma fila, por el camino del juego, se rechaza", async () => {
   const { db, tabla } = await baseDelJuego();
-  await assert.rejects(guardarFila(db, tabla("analista"), { id: 1, alias: "x".repeat(500), fecha_alta: "2026-12-04" }),
+  await assert.rejects(guardar(db, tabla("analista"), { id: 1, alias: "x".repeat(500), fecha_alta: "2026-12-04" }),
     /el texto tiene 500 caracteres y caben 30/);
-  await assert.rejects(guardarFila(db, tabla("analista"), { id: 1, alias: "Ana", fecha_alta: 42 }),
+  await assert.rejects(guardar(db, tabla("analista"), { id: 1, alias: "Ana", fecha_alta: 42 }),
     /esperaba una fecha 'AAAA-MM-DD'/);
-  await assert.rejects(guardarFila(db, tabla("analista"), { id: 1, alias: "Ana", fecha_alta: "2026-12-04", sobra: true }),
+  await assert.rejects(guardar(db, tabla("analista"), { id: 1, alias: "Ana", fecha_alta: "2026-12-04", sobra: true }),
     /no tiene «sobra»/);
   db.close();
 });
@@ -163,13 +165,18 @@ test("UNIQUE: dos ransomware no pueden llamarse igual", async () => {
   const t = tabla("ransomware");
   const fila = (id, alias) => ({ id, alias, descripcion: "—", familia_id: 1, vector_id: 1,
                                  lenguaje_id: 1, moneda_id: 1, extension_cifrado: ".estigia" });
-  await guardarFila(db, t, fila(1, PERSEFONE_NFC));
-  await assert.rejects(guardarFila(db, t, fila(2, PERSEFONE_NFC)), /repite la clave primaria o una columna UNIQUE/);
+  // Sus cuatro rasgos de catálogo tienen que existir (capítulo 6).
+  await guardar(db, tabla("familia"), { id: 1, nombre: "prueba" });
+  await guardar(db, tabla("vector_entrada"), { id: 1, nombre: "prueba" });
+  await guardar(db, tabla("lenguaje"), { id: 1, nombre: "prueba" });
+  await guardar(db, tabla("moneda_rescate"), { id: 1, codigo: "XMR", nombre: "prueba" });
+  await guardar(db, t, fila(1, PERSEFONE_NFC));
+  await assert.rejects(guardar(db, t, fila(2, PERSEFONE_NFC)), /repite la clave primaria o una columna UNIQUE/);
   // La misma Perséfone escrita con la tilde descompuesta: también se rechaza,
   // porque el juego normaliza antes de guardar.
-  await assert.rejects(guardarFila(db, t, fila(2, PERSEFONE_NFD)), /repite/);
+  await assert.rejects(guardar(db, t, fila(2, PERSEFONE_NFD)), /repite/);
   // La clave primaria repetida, también.
-  await assert.rejects(guardarFila(db, t, fila(1, "Atenea")), /repite/);
+  await assert.rejects(guardar(db, t, fila(1, "Atenea")), /repite/);
   db.close();
 });
 
@@ -190,9 +197,9 @@ test("UNIQUE admite varias filas sin valor: un NULL no choca con otro", async ()
   const fabrica = new IDBFactory();
   const [t] = await crearTablas(fabrica, "b", "CREATE TABLE t (id INTEGER PRIMARY KEY, apodo VARCHAR(10) UNIQUE)");
   const db = await new Promise((ok) => { const p = fabrica.open("b"); p.onsuccess = () => ok(p.result); });
-  await guardarFila(db, t, { id: 1 });
-  await guardarFila(db, t, { id: 2 });
-  await assert.rejects(guardarFila(db, t, { id: 3, apodo: "x" }).then(() => guardarFila(db, t, { id: 4, apodo: "x" })), /repite/);
+  await guardar(db, t, { id: 1 });
+  await guardar(db, t, { id: 2 });
+  await assert.rejects(guardar(db, t, { id: 3, apodo: "x" }).then(() => guardar(db, t, { id: 4, apodo: "x" })), /repite/);
   db.close();
 });
 
