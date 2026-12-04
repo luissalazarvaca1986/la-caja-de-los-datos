@@ -14,8 +14,10 @@ import { ErrorDato } from "../sql/tipos.js";
 export function comprobarNombresDeTabla(modelo, tabla, fila) {
   for (const campo of modelo[tabla.nombre]?.nombranTablas ?? []) {
     const valor = fila[campo];
-    if (valor !== null && valor !== undefined && !Object.hasOwn(modelo, valor))
-      throw new ErrorDato(`${tabla.nombre}.${campo} = «${valor}»: el modelo no tiene esa tabla`);
+    if (valor === null || valor === undefined) continue;
+    if (!Object.hasOwn(modelo, valor))
+      throw new ErrorDato(
+        `${tabla.nombre}.${campo} = «${valor}»: el modelo no tiene esa tabla`);
   }
 }
 
@@ -26,15 +28,18 @@ export function comprobarNombresDeTabla(modelo, tabla, fila) {
 // Va con callbacks y no con promesas para que la transacción siga activa
 // cuando haya que guardar.
 export function buscarHuerfano(tx, tabla, fila, listo) {
-  const conValor = tabla.relaciones.filter(r => fila[r.campo] !== null && fila[r.campo] !== undefined);
+  const conValor = tabla.relaciones.filter(
+    r => fila[r.campo] !== null && fila[r.campo] !== undefined);
   if (conValor.length === 0) return listo(null);
   let pendientes = conValor.length;
   let falta = null;
   for (const r of conValor) {
-    const peticion = tx.objectStore(r.tabla).count(fila[r.campo]);
+    const valor = fila[r.campo];
+    const peticion = tx.objectStore(r.tabla).count(valor);
     peticion.onsuccess = () => {
       if (peticion.result === 0 && falta === null)
-        falta = `${tabla.nombre}.${r.campo} = ${fila[r.campo]}: no hay ninguna fila de «${r.tabla}» con ese ${r.campoDestino}`;
+        falta = `${tabla.nombre}.${r.campo} = ${valor}: no hay ninguna `
+              + `fila de «${r.tabla}» con ese ${r.campoDestino}`;
       if (--pendientes === 0) listo(falta);
     };
   }
