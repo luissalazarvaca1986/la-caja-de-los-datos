@@ -30,10 +30,10 @@ export function ejecutarSelect(s, datos, catalogo) {
   const ambito = prepararAmbito(s, catalogo);
   let filas = productoDesde(s.desde, datos, ambito);              // 1
   if (s.donde)
-    filas = filas.filter(f => evaluar(s.donde, { fila: f }, ambito) === true); // 2
+    filas = filas.filter(f => cumple(s.donde, { fila: f }, ambito)); // 2
   let grupos = agrupar(s, filas, ambito);                          // 3
   if (s.teniendo)
-    grupos = grupos.filter(g => evaluar(s.teniendo, g, ambito) === true); // 4
+    grupos = grupos.filter(g => cumple(s.teniendo, g, ambito));      // 4
   let salida = grupos.map(g => proyectar(s, g, ambito));           // 5
   if (s.distinto) salida = sinRepetidas(salida);                   // 6
   if (s.orden.length) salida = ordenar(salida, s, ambito);         // 7
@@ -41,6 +41,9 @@ export function ejecutarSelect(s, datos, catalogo) {
   return { columnas: nombresDeSalida(s, ambito),
            filas: salida.map(r => r.valores) };
 }
+
+// Una condición se cumple solo si es verdadera: ni falsa ni desconocida.
+const cumple = (e, ctx, ambito) => evaluar(e, ctx, ambito) === true;
 
 // --- El ámbito: qué tablas y columnas hay en el FROM ---------------------------
 
@@ -164,7 +167,7 @@ function unir(izquierda, u, datos, ambito) {
   const resultado = [];
   for (const a of izquierda) {
     const parejas = derecha.map(f => ({ ...a, [u.alias]: f }))
-      .filter(f => evaluar(u.en, { fila: f }, ambito) === true);
+      .filter(f => cumple(u.en, { fila: f }, ambito));
     if (parejas.length) resultado.push(...parejas);
     else if (u.tipo === "left") resultado.push({ ...a, [u.alias]: null });
   }
