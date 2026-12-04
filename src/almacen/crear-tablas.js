@@ -13,6 +13,10 @@
 import { analizarCrearTablas } from "../sql/crear-tabla.js";
 import { ErrorSQL } from "../sql/lexico.js";
 
+// El almacén del catálogo (capítulo 9). Su nombre empieza por «@», que no
+// puede empezar un nombre de tabla de SQL: nunca chocará con una del modelo.
+export const CATALOGO = "@catalogo";
+
 const esperar = (peticion) => new Promise((resolver, rechazar) => {
   peticion.onsuccess = () => resolver(peticion.result);
   peticion.onerror = () => rechazar(peticion.error);
@@ -38,11 +42,17 @@ export function comprobarReferencias(tablas, existentes = []) {
 
 // Ejecuta el texto DDL en la base «nombreBase». Devuelve las definiciones
 // creadas. «fabrica» es indexedDB en el navegador; en las pruebas, una
-// implementación en memoria.
+// implementación en memoria. Si se le da el modelo, guarda además en el
+// almacén del catálogo un documento por tabla creada, copiado del modelo, en
+// la misma transacción que crea los almacenes (capítulo 9).
 export async function crearTablas(fabrica, nombreBase, ddl,
-                                  existentes = []) {
+                                  existentes = [], { modelo } = {}) {
   const tablas = analizarCrearTablas(ddl);
   comprobarReferencias(tablas, existentes);
+  if (modelo)
+    for (const t of tablas)
+      if (!Object.hasOwn(modelo, t.nombre))
+        throw new ErrorSQL(`La tabla «${t.nombre}» no está en el modelo`);
 
   // Solo se crean almacenes dentro de una «actualización de versión»: hay que
   // abrir la base con una versión mayor que la actual.
@@ -65,6 +75,12 @@ export async function crearTablas(fabrica, nombreBase, ddl,
       });
       for (const c of t.campos.filter(c => c.unico))
         almacen.createIndex(c.nombre, c.nombre, { unique: true });
+    }
+    if (modelo) {
+      const catalogo = db.objectStoreNames.contains(CATALOGO)
+        ? peticion.transaction.objectStore(CATALOGO)
+        : db.createObjectStore(CATALOGO, { keyPath: "nombre" });
+      for (const t of tablas) catalogo.put(modelo[t.nombre]);
     }
   };
   const db = await esperar(peticion);
