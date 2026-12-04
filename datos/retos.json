@@ -1,0 +1,115 @@
+{
+  "_estado": "Borrador del equipo, 2026-12-04. PENDIENTE DE REVISIÓN DEL AUTOR antes de ir al juego (decisión del autor del 2026-12-04).",
+  "_formato": "Cada reto: concepto, pregunta (tipo «sentencia» o «concepto»), opciones con una sola correcta. Los de tipo sentencia llevan «comprobacion»: «preparar» (sentencias que se ejecutan antes, sobre la base con los sospechosos), «despues» (consulta que se lee tras la opción, si la opción no es un SELECT) y «esperado» (filas que da la opción correcta). test/retos.test.js ejecuta todas las opciones.",
+  "retos": [
+    {
+      "concepto": { "nombre": "INNER JOIN", "capitulo": 10,
+        "definicion": "Une dos tablas quedándose con las parejas de filas que cumplen la condición del ON: es el producto cartesiano de las dos, filtrado por esa condición." },
+      "pregunta": { "tipo": "sentencia",
+        "enunciado": "¿Qué sentencia da, en orden alfabético, los alias de los sospechosos de la familia Gamma?" },
+      "opciones": [
+        { "correcta": true, "texto": "SELECT r.alias FROM ransomware r INNER JOIN familia f ON r.familia_id = f.id WHERE f.nombre = 'Gamma' ORDER BY r.alias" },
+        { "correcta": false, "texto": "SELECT r.alias FROM ransomware r, familia f WHERE f.nombre = 'Gamma' ORDER BY r.alias" },
+        { "correcta": false, "texto": "SELECT alias FROM ransomware WHERE familia_id = 'Gamma' ORDER BY alias" },
+        { "correcta": false, "texto": "SELECT r.alias FROM ransomware r LEFT JOIN familia f ON r.familia_id = f.id ORDER BY r.alias" }
+      ],
+      "comprobacion": { "esperado": [["Afrodita"], ["Dioniso"], ["Hera"], ["Hestia"], ["Perséfone"]] }
+    },
+    {
+      "concepto": { "nombre": "COUNT", "capitulo": 10,
+        "definicion": "Agregado que cuenta: COUNT(*) cuenta filas; COUNT(columna) cuenta solo las filas en las que esa columna no es nula." },
+      "pregunta": { "tipo": "sentencia",
+        "enunciado": "¿Qué sentencia cuenta cuántos sospechosos piden su rescate en ETH?" },
+      "opciones": [
+        { "correcta": true, "texto": "SELECT COUNT(*) FROM ransomware r INNER JOIN moneda_rescate m ON r.moneda_id = m.id WHERE m.codigo = 'ETH'" },
+        { "correcta": false, "texto": "SELECT COUNT(*) FROM ransomware, moneda_rescate WHERE codigo = 'ETH'" },
+        { "correcta": false, "texto": "SELECT COUNT(moneda_id) FROM ransomware" },
+        { "correcta": false, "texto": "SELECT COUNT(*) FROM moneda_rescate WHERE codigo = 'ETH'" }
+      ],
+      "comprobacion": { "esperado": [[4]] }
+    },
+    {
+      "concepto": { "nombre": "LEFT JOIN", "capitulo": 10,
+        "definicion": "Como INNER JOIN, pero cada fila de la tabla de la izquierda que no tiene pareja sale igualmente, con nulos en las columnas de la derecha." },
+      "pregunta": { "tipo": "sentencia",
+        "enunciado": "¿Qué sentencia da las familias que no tienen ningún sospechoso?" },
+      "opciones": [
+        { "correcta": true, "texto": "SELECT f.nombre FROM familia f LEFT JOIN ransomware r ON r.familia_id = f.id WHERE r.id IS NULL ORDER BY f.nombre" },
+        { "correcta": false, "texto": "SELECT f.nombre FROM familia f INNER JOIN ransomware r ON r.familia_id = f.id WHERE r.id IS NULL ORDER BY f.nombre" },
+        { "correcta": false, "texto": "SELECT f.nombre FROM familia f LEFT JOIN ransomware r ON r.familia_id = f.id WHERE r.id = NULL ORDER BY f.nombre" },
+        { "correcta": false, "texto": "SELECT nombre FROM familia ORDER BY nombre" }
+      ],
+      "comprobacion": { "esperado": [["Delta"], ["Épsilon"]] }
+    },
+    {
+      "concepto": { "nombre": "GROUP BY", "capitulo": 10,
+        "definicion": "Reúne en un grupo las filas que comparten los valores de las columnas indicadas; los agregados se calculan una vez por grupo." },
+      "pregunta": { "tipo": "sentencia",
+        "enunciado": "¿Qué sentencia da cuántos sospechosos tiene cada familia que tiene alguno?" },
+      "opciones": [
+        { "correcta": true, "texto": "SELECT f.nombre, COUNT(*) FROM ransomware r INNER JOIN familia f ON r.familia_id = f.id GROUP BY f.nombre ORDER BY f.nombre" },
+        { "correcta": false, "texto": "SELECT f.nombre, COUNT(*) FROM ransomware r INNER JOIN familia f ON r.familia_id = f.id" },
+        { "correcta": false, "texto": "SELECT f.nombre, COUNT(*) FROM familia f LEFT JOIN ransomware r ON r.familia_id = f.id GROUP BY f.nombre ORDER BY f.nombre" },
+        { "correcta": false, "texto": "SELECT f.nombre, COUNT(*) FROM ransomware r, familia f GROUP BY f.nombre ORDER BY f.nombre" }
+      ],
+      "comprobacion": { "esperado": [["Alfa", 4], ["Beta", 1], ["Gamma", 5]] }
+    },
+    {
+      "concepto": { "nombre": "DELETE con WHERE", "capitulo": 10,
+        "definicion": "DELETE borra filas enteras: las que cumplen la condición del WHERE. Sin WHERE, borra todas las filas de la tabla." },
+      "pregunta": { "tipo": "sentencia",
+        "enunciado": "El virus metió protecciones falsas en la tabla proteccion. Sabes que hubo integridad hasta el 4 de diciembre de 2026 a las 10:00:00. ¿Qué sentencia borra solo lo que entró después?" },
+      "opciones": [
+        { "correcta": true, "texto": "DELETE FROM proteccion WHERE protegida_en > '2026-12-04 10:00:00'" },
+        { "correcta": false, "texto": "DELETE FROM proteccion" },
+        { "correcta": false, "texto": "DELETE FROM proteccion WHERE protegida_en < '2026-12-04 10:00:00'" },
+        { "correcta": false, "texto": "DELETE FROM proteccion WHERE protegida_en > '2026-12-4 10:00'" }
+      ],
+      "comprobacion": {
+        "preparar": [
+          "INSERT INTO analista (alias, fecha_alta) VALUES ('Ana', '2026-12-04')",
+          "INSERT INTO mision (analista_id, ransomware_id, inicio) VALUES (1, 1, '2026-12-04 09:00:00')",
+          "INSERT INTO proteccion (mision_id, tabla, protegida_en) VALUES (1, 'familia', '2026-12-04 09:30:00'), (1, 'lenguaje', '2026-12-04 10:00:00'), (1, 'asset', '2026-12-04 10:45:00'), (1, 'viaje', '2026-12-04 11:15:00')"
+        ],
+        "despues": "SELECT tabla FROM proteccion ORDER BY protegida_en",
+        "esperado": [["familia"], ["lenguaje"]]
+      }
+    },
+    {
+      "concepto": { "nombre": "CHAR y VARCHAR", "capitulo": 5,
+        "definicion": "Los dos guardan hasta n caracteres; CHAR(n) rellena con espacios hasta n, VARCHAR(n) guarda el texto tal cual." },
+      "pregunta": { "tipo": "concepto",
+        "enunciado": "El código de una moneda tiene siempre tres letras: ETH, BTC, ZEC. ¿Qué tipo le va mejor?" },
+      "opciones": [
+        { "correcta": true, "texto": "CHAR(3)" },
+        { "correcta": false, "texto": "VARCHAR(30)" },
+        { "correcta": false, "texto": "TEXT" },
+        { "correcta": false, "texto": "INTEGER" }
+      ]
+    },
+    {
+      "concepto": { "nombre": "Clave foránea", "capitulo": 6,
+        "definicion": "Columna cuyos valores son valores de la clave primaria de otra tabla: es la línea del diagrama escrita en SQL." },
+      "pregunta": { "tipo": "concepto",
+        "enunciado": "En la tabla ransomware, la columna moneda_id guarda el id de una fila de moneda_rescate. ¿Qué es moneda_id?" },
+      "opciones": [
+        { "correcta": true, "texto": "Una clave foránea" },
+        { "correcta": false, "texto": "La clave primaria de ransomware" },
+        { "correcta": false, "texto": "Un índice único" },
+        { "correcta": false, "texto": "Un valor por omisión" }
+      ]
+    },
+    {
+      "concepto": { "nombre": "Normalización", "capitulo": 7,
+        "definicion": "Escribir cada hecho una sola vez, en su propia tabla, y que los demás lo señalen; evita que el mismo hecho diga cosas distintas en sitios distintos." },
+      "pregunta": { "tipo": "concepto",
+        "enunciado": "Delta y Épsilon son familias sin ningún sospechoso, y aun así están en el juego. ¿Qué lo hace posible?" },
+      "opciones": [
+        { "correcta": true, "texto": "Que la familia es una tabla propia, y cada ransomware solo guarda el id de la suya" },
+        { "correcta": false, "texto": "Que la familia es una columna de texto de ransomware" },
+        { "correcta": false, "texto": "Que la columna familia_id de ransomware admite NULL" },
+        { "correcta": false, "texto": "Que IndexedDB guarda las familias por su cuenta" }
+      ]
+    }
+  ]
+}

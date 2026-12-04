@@ -1,0 +1,177 @@
+{
+  "_origen": "material/notas/2026-12-03_sospechosos.md (aprobada por el autor el 2026-12-03); nombres de moneda: nombre común de cada código, no está en la nota",
+  "familia": [
+    {
+      "id": 1,
+      "nombre": "Alfa"
+    },
+    {
+      "id": 2,
+      "nombre": "Beta"
+    },
+    {
+      "id": 3,
+      "nombre": "Gamma"
+    },
+    {
+      "id": 4,
+      "nombre": "Delta"
+    },
+    {
+      "id": 5,
+      "nombre": "Épsilon"
+    }
+  ],
+  "vector_entrada": [
+    {
+      "id": 1,
+      "nombre": "Escritorio remoto expuesto"
+    },
+    {
+      "id": 2,
+      "nombre": "Vulnerabilidad sin parchear"
+    },
+    {
+      "id": 3,
+      "nombre": "Memoria USB"
+    }
+  ],
+  "lenguaje": [
+    {
+      "id": 1,
+      "nombre": "C"
+    },
+    {
+      "id": 2,
+      "nombre": "C++"
+    },
+    {
+      "id": 3,
+      "nombre": "Go"
+    }
+  ],
+  "moneda_rescate": [
+    {
+      "id": 1,
+      "codigo": "ETH",
+      "nombre": "Ether"
+    },
+    {
+      "id": 2,
+      "codigo": "BTC",
+      "nombre": "Bitcoin"
+    },
+    {
+      "id": 3,
+      "codigo": "ZEC",
+      "nombre": "Zcash"
+    },
+    {
+      "id": 4,
+      "codigo": "XMR",
+      "nombre": "Monero"
+    }
+  ],
+  "ransomware": [
+    {
+      "id": 1,
+      "alias": "Atenea",
+      "descripcion": "Atenea no fuerza la puerta: estudia el edificio. Entra por un escritorio remoto que alguien dejó abierto a internet y espera, paciente, hasta conocer cada rincón de la red antes de mover una sola pieza. Está escrito en C, sin adornos, y pide su rescate en ETH. Los archivos que toca amanecen con la extensión .estigia, como si hubieran cruzado el río de los muertos.",
+      "familia_id": 1,
+      "vector_id": 1,
+      "lenguaje_id": 1,
+      "moneda_id": 1,
+      "extension_cifrado": ".estigia"
+    },
+    {
+      "id": 2,
+      "alias": "Apolo",
+      "descripcion": "Apolo presume de su obra. También entra por un escritorio remoto expuesto, pero lo hace a plena luz, dejando una nota de rescate tan cuidada que parece un poema. Programado en C++, exige BTC y firma cada archivo cifrado con .egida, el escudo que, según él, ningún antivirus atraviesa.",
+      "familia_id": 1,
+      "vector_id": 1,
+      "lenguaje_id": 2,
+      "moneda_id": 2,
+      "extension_cifrado": ".egida"
+    },
+    {
+      "id": 3,
+      "alias": "Artemisa",
+      "descripcion": "Artemisa caza a sus presas una a una. Busca servidores con una vulnerabilidad sin parchear y los persigue hasta encontrar la grieta. Escrita en C++, cobra en ZEC, una moneda pensada para no dejar rastro, y deja tras de sí archivos marcados con .estigia.",
+      "familia_id": 1,
+      "vector_id": 2,
+      "lenguaje_id": 2,
+      "moneda_id": 3,
+      "extension_cifrado": ".estigia"
+    },
+    {
+      "id": 4,
+      "alias": "Hefesto",
+      "descripcion": "Hefesto es un artesano del daño. Trabaja en la fragua de las vulnerabilidades sin parchear, forjando su ataque a medida de cada sistema. Está construido en Go, pide ETH y sella lo que cifra con .egida, como quien pone su marca en una pieza terminada.",
+      "familia_id": 1,
+      "vector_id": 2,
+      "lenguaje_id": 3,
+      "moneda_id": 1,
+      "extension_cifrado": ".egida"
+    },
+    {
+      "id": 5,
+      "alias": "Deméter",
+      "descripcion": "Deméter llega con la estación de las cosechas, cuando los equipos están más cargados de trabajo. Aprovecha un escritorio remoto expuesto, está escrita en Go y reclama su rescate en ZEC. Los archivos que se lleva quedan con la extensión .estigia, como la tierra en invierno.",
+      "familia_id": 2,
+      "vector_id": 1,
+      "lenguaje_id": 3,
+      "moneda_id": 3,
+      "extension_cifrado": ".estigia"
+    },
+    {
+      "id": 6,
+      "alias": "Dioniso",
+      "descripcion": "Dioniso entra en la fiesta sin invitación. Un escritorio remoto expuesto le basta para colarse, y una vez dentro todo es desorden. Está escrito en C, exige ZEC y deja los archivos con .egida, aunque de proteger no tiene nada.",
+      "familia_id": 3,
+      "vector_id": 1,
+      "lenguaje_id": 1,
+      "moneda_id": 3,
+      "extension_cifrado": ".egida"
+    },
+    {
+      "id": 7,
+      "alias": "Hestia",
+      "descripcion": "Hestia se instala en el hogar como si siempre hubiera vivido allí. Entra por un escritorio remoto expuesto, pasa semanas sin hacer ruido y solo entonces actúa. Programada en C++, pide ETH y deja cada archivo con la extensión .ambrosia, dulce solo para ella.",
+      "familia_id": 3,
+      "vector_id": 1,
+      "lenguaje_id": 2,
+      "moneda_id": 1,
+      "extension_cifrado": ".ambrosia"
+    },
+    {
+      "id": 8,
+      "alias": "Perséfone",
+      "descripcion": "Perséfone vive entre dos mundos. Viaja escondida en una memoria USB que alguien conecta sin pensarlo y, desde ese momento, una parte de los datos queda en el inframundo. Escrita en Go, cobra en ETH y marca lo cifrado con .estigia.",
+      "familia_id": 3,
+      "vector_id": 3,
+      "lenguaje_id": 3,
+      "moneda_id": 1,
+      "extension_cifrado": ".estigia"
+    },
+    {
+      "id": 9,
+      "alias": "Hera",
+      "descripcion": "Hera es celosa de lo que considera suyo. Se abre paso por una vulnerabilidad sin parchear y no suelta lo que toma hasta cobrar en XMR, una moneda difícil de seguir. Está escrita en C++ y deja tras de sí archivos con .egida.",
+      "familia_id": 3,
+      "vector_id": 2,
+      "lenguaje_id": 2,
+      "moneda_id": 4,
+      "extension_cifrado": ".egida"
+    },
+    {
+      "id": 10,
+      "alias": "Afrodita",
+      "descripcion": "Afrodita seduce antes de atacar. Aprovecha una vulnerabilidad sin parchear con un señuelo tan atractivo que nadie sospecha. Programada en Go, pide ZEC y deja los archivos con la extensión .ambrosia, la promesa de algo que nunca llega.",
+      "familia_id": 3,
+      "vector_id": 2,
+      "lenguaje_id": 3,
+      "moneda_id": 3,
+      "extension_cifrado": ".ambrosia"
+    }
+  ]
+}
