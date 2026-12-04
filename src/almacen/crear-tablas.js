@@ -39,7 +39,8 @@ export function comprobarReferencias(tablas, existentes = []) {
 // Ejecuta el texto DDL en la base «nombreBase». Devuelve las definiciones
 // creadas. «fabrica» es indexedDB en el navegador; en las pruebas, una
 // implementación en memoria.
-export async function crearTablas(fabrica, nombreBase, ddl, existentes = []) {
+export async function crearTablas(fabrica, nombreBase, ddl,
+                                  existentes = []) {
   const tablas = analizarCrearTablas(ddl);
   comprobarReferencias(tablas, existentes);
 
@@ -53,7 +54,8 @@ export async function crearTablas(fabrica, nombreBase, ddl, existentes = []) {
   peticion.onupgradeneeded = () => {
     const db = peticion.result;
     for (const t of tablas) {
-      if (db.objectStoreNames.contains(t.nombre)) throw new ErrorSQL(`La tabla «${t.nombre}» ya existe`);
+      if (db.objectStoreNames.contains(t.nombre))
+        throw new ErrorSQL(`La tabla «${t.nombre}» ya existe`);
       // Clave primaria entera: el generador de claves de IndexedDB pone la que
       // no venga (empieza en 1, es de cada almacén y nunca baja). Capítulo 6.
       const pk = t.campos.find(c => c.pk);

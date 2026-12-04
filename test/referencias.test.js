@@ -13,6 +13,7 @@ import { generarDDL } from "../src/sql/ddl.js";
 import { crearTablas } from "../src/almacen/crear-tablas.js";
 import { prepararFila, guardarFila } from "../src/almacen/guardar.js";
 import { comprobarNombresDeTabla } from "../src/almacen/referencias.js";
+import { leerFila } from "../src/almacen/leer.js";
 
 const modelo = JSON.parse(readFileSync(new URL("../modelo/modelo.json", import.meta.url), "utf8"));
 
@@ -187,4 +188,16 @@ test("un nombre de tabla se compara tal cual: «Ransomware» no es «ransomware�
   // Ni se deja engañar por lo que todo objeto de JavaScript trae de serie.
   assert.throws(() => comprobarNombresDeTabla(modelo, modelo.proteccion, { tabla: "toString" }),
     /el modelo no tiene esa tabla/);
+});
+
+// --- Leer una fila por su clave (capítulo 8) --------------------------------
+
+
+test("leerFila devuelve la fila guardada, y undefined si la clave no existe", async () => {
+  const { db, guardar } = await baseDelJuego();
+  const guardada = await guardar("analista", { alias: "Ana", fecha_alta: "2026-12-04" });
+  assert.deepEqual(await leerFila(db, "analista", guardada.id),
+                   { id: 1, alias: "Ana", fecha_alta: "2026-12-04" });
+  assert.equal(await leerFila(db, "analista", 2), undefined);
+  db.close();
 });
