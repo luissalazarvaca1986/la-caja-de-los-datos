@@ -5,7 +5,7 @@
 // dato repetido que puede contradecirse con los viajes. Este módulo es el
 // precio de guardarlo:
 //   - registrarViaje guarda el viaje y suma uno a viajes_usados en la misma
-//     transacción: o las dos cosas, o ninguna (el capítulo 11 explica por qué);
+//     transacción: o las dos cosas, o ninguna (lo explica el capítulo 11);
 //   - viajesCoherentes comprueba que el dato guardado y la cuenta coinciden.
 // Quien guarde un viaje por otro camino (guardarFila a secas) rompe la
 // coincidencia, y viajesCoherentes lo detecta.
@@ -33,13 +33,15 @@ export async function registrarViaje(db, tablaViaje, viaje, { modelo }) {
     leer.onsuccess = () => {
       const mision = leer.result;
       if (!mision)
-        return abortar(`viaje.mision_id = ${lista.mision_id}: no existe esa misión`);
-      if (lista.numero !== mision.viajes_usados + 1)
+        return abortar(`viaje.mision_id = ${lista.mision_id}: `
+                       + "no existe esa misión");
+      const siguiente = mision.viajes_usados + 1;
+      if (lista.numero !== siguiente)
         return abortar(`viaje.numero = ${lista.numero}: el siguiente viaje `
-                       + `de la misión ${mision.id} es el ${mision.viajes_usados + 1}`);
+                       + `de la misión ${mision.id} es el ${siguiente}`);
       // Primero la suma, después el viaje. Si el viaje falla, la transacción
       // se aborta y la suma se deshace con ella.
-      misiones.put({ ...mision, viajes_usados: mision.viajes_usados + 1 });
+      misiones.put({ ...mision, viajes_usados: siguiente });
       const guardar = tx.objectStore("viaje").add(lista);
       guardar.onsuccess = () => { lista.id = guardar.result; };
     };
@@ -63,7 +65,8 @@ export function viajesCoherentes(db, misionId) {
       if (cursor.value.mision_id === misionId) contados++;
       cursor.continue();
     };
-    tx.oncomplete = () => resolver({ guardado, contados, coinciden: guardado === contados });
+    tx.oncomplete = () =>
+      resolver({ guardado, contados, coinciden: guardado === contados });
     tx.onerror = () => rechazar(tx.error);
   });
 }
