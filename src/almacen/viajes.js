@@ -27,7 +27,9 @@ export async function registrarViaje(db, tablaViaje, viaje, { modelo }) {
       tx.abort();
     };
     tx.oncomplete = () => resolver(lista);
-    tx.onerror = () => rechazar(tx.error);
+    // El error está en la petición que falló: tx.error no se rellena hasta
+    // que la transacción se aborta, después de este evento (capítulo 8).
+    tx.onerror = (e) => rechazar(e.target.error ?? tx.error);
     const misiones = tx.objectStore("mision");
     const leer = misiones.get(lista.mision_id);
     leer.onsuccess = () => {
@@ -67,6 +69,8 @@ export function viajesCoherentes(db, misionId) {
     };
     tx.oncomplete = () =>
       resolver({ guardado, contados, coinciden: guardado === contados });
-    tx.onerror = () => rechazar(tx.error);
+    // El error está en la petición que falló: tx.error no se rellena hasta
+    // que la transacción se aborta, después de este evento (capítulo 8).
+    tx.onerror = (e) => rechazar(e.target.error ?? tx.error);
   });
 }

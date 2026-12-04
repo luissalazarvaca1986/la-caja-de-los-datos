@@ -66,7 +66,9 @@ export async function guardarFila(db, tabla, fila, { modelo, reloj = new Date() 
   return new Promise((resolver, rechazar) => {
     const tx = db.transaction(almacenes, "readwrite");
     tx.oncomplete = () => resolver(lista);
-    tx.onerror = () => rechazar(tx.error);
+    // El error está en la petición que falló: tx.error no se rellena hasta
+    // que la transacción se aborta, después de este evento (capítulo 8).
+    tx.onerror = (e) => rechazar(e.target.error ?? tx.error);
     buscarHuerfano(tx, tabla, lista, (falta) => {
       if (falta) {
         tx.onabort = () => rechazar(new ErrorDato(falta));

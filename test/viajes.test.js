@@ -63,7 +63,10 @@ test("si el viaje no se puede guardar, viajes_usados no cambia: o las dos cosas 
   const { db, tabla, viaje } = await misionEnCurso();
   await registrarViaje(db, tabla("viaje"), { ...viaje(1, "mision"), id: 7 }, { modelo });
   // Mismo id: el almacén rechaza el viaje, y la suma no debe quedar hecha.
-  await assert.rejects(registrarViaje(db, tabla("viaje"), { ...viaje(2, "mision"), id: 7 }, { modelo }));
+  // Tiene que rechazar con un error de verdad, no con null (en Chromium,
+  // tx.error aún es null cuando llega el evento error: capítulo 8).
+  await assert.rejects(registrarViaje(db, tabla("viaje"), { ...viaje(2, "mision"), id: 7 }, { modelo }),
+    (e) => e instanceof Error && e.name === "ConstraintError");
   assert.deepEqual(await viajesCoherentes(db, 1), { guardado: 1, contados: 1, coinciden: true });
   db.close();
 });
