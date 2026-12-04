@@ -2,14 +2,15 @@
 //
 // La definición que devuelve tiene la misma forma que cada tabla de
 // modelo/modelo.json:
-//   { nombre, campos: [{ nombre, tipo, pk?, obligatorio?, unico? }],
+//   { nombre, campos: [{ nombre, tipo, pk?, obligatorio?, unico?, omision? }],
 //     relaciones: [{ campo, tabla, campoDestino }] }
 // así que el modelo y el SQL dicen lo mismo, y una prueba lo comprueba.
 //
 // Admite solo lo que el modelo del juego necesita, y rechaza el resto con un
-// mensaje claro. Capítulo 4.
+// mensaje claro. Capítulo 4; DEFAULT, capítulo 5.
 
 import { ErrorSQL, trocear } from "./lexico.js";
+import { comprobarValor, evaluarOmision } from "./tipos.js";
 
 // Tipos de SQL que admite el modelo. Los que llevan paréntesis piden
 // longitud (VARCHAR, CHAR) o precisión y escala (DECIMAL).
@@ -86,6 +87,7 @@ function leerColumna(l, relaciones) {
     if (l.esPalabra("PRIMARY")) { l.palabra("PRIMARY"); l.palabra("KEY"); marcar(campo, "pk", p); }
     else if (l.esPalabra("NOT")) { l.palabra("NOT"); l.palabra("NULL"); marcar(campo, "obligatorio", p); }
     else if (l.esPalabra("UNIQUE")) { l.palabra("UNIQUE"); marcar(campo, "unico", p); }
+    else if (l.esPalabra("DEFAULT")) { l.palabra("DEFAULT"); leerOmision(l, campo, p); }
     else if (l.esPalabra("REFERENCES")) {
       l.palabra("REFERENCES");
       const tabla = l.nombre();
@@ -99,6 +101,28 @@ function leerColumna(l, relaciones) {
     else throw new ErrorSQL(`No admito «${p.valor}» en la definición de la columna «${campo.nombre}»`, p.posicion);
   }
   return campo;
+}
+
+// DEFAULT: un número, una cadena, TRUE, FALSE, CURRENT_DATE o
+// CURRENT_TIMESTAMP. Se guarda como su texto SQL y se comprueba ya, al crear
+// la tabla, que cabe en el tipo de la columna: un DEFAULT que no cabe
+// fallaría en cada fila que lo usara.
+const FUNCIONES_OMISION = new Set(["TRUE", "FALSE", "CURRENT_DATE", "CURRENT_TIMESTAMP"]);
+
+function leerOmision(l, campo, p) {
+  if (campo.omision !== undefined) throw new ErrorSQL(`Restricción repetida en la columna «${campo.nombre}»`, p.posicion);
+  const v = l.siguiente();
+  let sql;
+  if (v.tipo === "numero") sql = String(v.valor);
+  else if (v.tipo === "cadena") sql = `'${v.valor.replaceAll("'", "''")}'`;
+  else if (v.tipo === "palabra" && FUNCIONES_OMISION.has(v.valor.toUpperCase())) sql = v.valor.toUpperCase();
+  else throw new ErrorSQL(`No admito «${v.valor}» como valor por omisión`, v.posicion);
+  try {
+    comprobarValor(campo.tipo, evaluarOmision(sql), campo.nombre);
+  } catch (e) {
+    throw new ErrorSQL(`El DEFAULT de «${campo.nombre}» no cabe en ${campo.tipo}: ${e.message}`, v.posicion);
+  }
+  campo.omision = sql;
 }
 
 function marcar(campo, marca, p) {

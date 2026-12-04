@@ -27,6 +27,7 @@ export function columnaSQL(campo, relaciones) {
   if (campo.pk) partes.push("PRIMARY KEY");
   if (campo.obligatorio) partes.push("NOT NULL");
   if (campo.unico) partes.push("UNIQUE");
+  if (campo.omision !== undefined) partes.push(`DEFAULT ${campo.omision}`);
   const r = relaciones.find(r => r.campo === campo.nombre);
   if (r) partes.push(`REFERENCES ${r.tabla} (${r.campoDestino})`);
   return partes.join(" ");

@@ -49,9 +49,9 @@ CREATE TABLE mision (
   id INTEGER PRIMARY KEY,
   analista_id INTEGER NOT NULL REFERENCES analista (id),
   ransomware_id INTEGER NOT NULL REFERENCES ransomware (id),
-  inicio TIMESTAMP NOT NULL,
+  inicio TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   fin TIMESTAMP,
-  viajes_usados SMALLINT NOT NULL,
+  viajes_usados SMALLINT NOT NULL DEFAULT 0,
   resultado VARCHAR(12)
 );
 

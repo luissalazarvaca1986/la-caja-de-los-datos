@@ -44,7 +44,8 @@
       {
         "nombre": "inicio",
         "tipo": "TIMESTAMP",
-        "obligatorio": true
+        "obligatorio": true,
+        "omision": "CURRENT_TIMESTAMP"
       },
       {
         "nombre": "fin",
@@ -53,7 +54,8 @@
       {
         "nombre": "viajes_usados",
         "tipo": "SMALLINT",
-        "obligatorio": true
+        "obligatorio": true,
+        "omision": "0"
       },
       {
         "nombre": "resultado",

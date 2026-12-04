@@ -92,7 +92,7 @@ test("rechaza una columna repetida", () =>
   rechaza("CREATE TABLE t (id INTEGER PRIMARY KEY, id TEXT)", /está repetida/));
 
 test("rechaza lo que no es una restricción admitida", () =>
-  rechaza("CREATE TABLE t (id INTEGER PRIMARY KEY, x INTEGER DEFAULT 0)", /No admito «DEFAULT»/));
+  rechaza("CREATE TABLE t (id INTEGER PRIMARY KEY, x INTEGER CHECK (x))", /No admito «CHECK»/));
 
 test("rechaza un DECIMAL con más escala que precisión", () =>
   rechaza("CREATE TABLE t (id INTEGER PRIMARY KEY, x DECIMAL(2,5))", /s no puede ser mayor que p/));

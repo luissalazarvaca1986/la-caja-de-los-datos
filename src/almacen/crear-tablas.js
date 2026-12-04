@@ -2,9 +2,12 @@
 //
 // IndexedDB no tiene tablas: tiene almacenes de objetos (object stores). Cada
 // CREATE TABLE crea un almacén con el mismo nombre, cuya clave es la columna
-// PRIMARY KEY. Lo que IndexedDB no sabe hacer ---tipos, NOT NULL, UNIQUE,
-// REFERENCES--- lo hará cumplir el juego al guardar (capítulos 5 y 6).
-// Capítulo 4; el capítulo 8 explica IndexedDB por dentro.
+// PRIMARY KEY, y un índice único por cada columna UNIQUE: IndexedDB rechaza
+// por sí mismo la escritura que repetiría su valor. Lo que IndexedDB no sabe
+// hacer ---tipos, longitudes, NOT NULL, DEFAULT--- lo hace cumplir el juego al
+// guardar (almacen/guardar.js, capítulo 5); REFERENCES, el capítulo 6.
+// Capítulo 4; el capítulo 8 explica IndexedDB por dentro, y el 12, los
+// índices.
 
 import { analizarCrearTablas } from "../sql/crear-tabla.js";
 import { ErrorSQL } from "../sql/lexico.js";
@@ -50,7 +53,9 @@ export async function crearTablas(fabrica, nombreBase, ddl, existentes = []) {
     const db = peticion.result;
     for (const t of tablas) {
       if (db.objectStoreNames.contains(t.nombre)) throw new ErrorSQL(`La tabla «${t.nombre}» ya existe`);
-      db.createObjectStore(t.nombre, { keyPath: t.campos.find(c => c.pk).nombre });
+      const almacen = db.createObjectStore(t.nombre, { keyPath: t.campos.find(c => c.pk).nombre });
+      for (const c of t.campos.filter(c => c.unico))
+        almacen.createIndex(c.nombre, c.nombre, { unique: true });
     }
   };
   const db = await esperar(peticion);
