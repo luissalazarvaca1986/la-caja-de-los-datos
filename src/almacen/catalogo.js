@@ -59,7 +59,8 @@ export async function auditarBase(db) {
       // DEFAULT puestos): si no, alguien la guardó por otro camino.
       for (const c of tabla.campos)
         if (lista[c.nombre] !== fila[c.nombre] && !c.pk)
-          anotar(n, fila, `${n}.${c.nombre} no está como la guardaría el juego`);
+          anotar(n, fila,
+                 `${n}.${c.nombre} no está como la guardaría el juego`);
       // Claves foráneas.
       for (const r of tabla.relaciones) {
         const v = fila[r.campo];
