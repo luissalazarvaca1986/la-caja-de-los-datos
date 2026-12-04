@@ -1,8 +1,15 @@
 {
   "name": "la-caja-de-los-datos",
   "version": "0.0.1",
-  "description": "Juego del libro «¿Dónde en mi PC coloco mis datos?»: perseguir a un ransomware por el diagrama entidad-relación de una base SQLite.",
+  "description": "Juego del libro «¿Dónde en mi PC coloco mis datos?»: perseguir a un ransomware por el diagrama entidad-relación del propio juego, guardado en IndexedDB.",
   "type": "module",
   "author": "Luis Alfonso Salazar Vaca",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8"
+  },
+  "scripts": {
+    "test": "node --test",
+    "ddl": "node tools/ddl.mjs"
+  }
 }
