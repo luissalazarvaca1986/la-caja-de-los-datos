@@ -13,8 +13,9 @@
 import { analizarCrearTablas } from "../sql/crear-tabla.js";
 import { ErrorSQL } from "../sql/lexico.js";
 
-// El almacén del catálogo (capítulo 9). Su nombre empieza por «@», que no
-// puede empezar un nombre de tabla de SQL: nunca chocará con una del modelo.
+// El almacén del catálogo (capítulo 9). Su nombre empieza por «@», y el
+// intérprete solo acepta nombres de tabla que empiezan por letra o guion
+// bajo: ningún CREATE TABLE del juego puede crear uno que choque con él.
 export const CATALOGO = "@catalogo";
 
 const esperar = (peticion) => new Promise((resolver, rechazar) => {

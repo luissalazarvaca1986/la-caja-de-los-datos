@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { IDBFactory } from "fake-indexeddb";
 
 import { generarDDL } from "../src/sql/ddl.js";
+import { analizarCrearTablas } from "../src/sql/crear-tabla.js";
 import { crearTablas, CATALOGO } from "../src/almacen/crear-tablas.js";
 import { guardarFila } from "../src/almacen/guardar.js";
 import { leerCatalogo, auditarBase } from "../src/almacen/catalogo.js";
@@ -58,6 +59,10 @@ test("la base guarda su propio catálogo: un documento por tabla, igual que el m
 test("el catálogo no es una tabla del modelo: no sale en el mapa ni en el DDL", () => {
   assert.equal(Object.hasOwn(modelo, CATALOGO), false);
   assert.equal(generarDDL(modelo).includes(CATALOGO), false);
+});
+
+test("ningún CREATE TABLE del juego puede crear una tabla que se llame como el catálogo", () => {
+  assert.throws(() => analizarCrearTablas(`CREATE TABLE ${CATALOGO} (id INTEGER PRIMARY KEY)`));
 });
 
 test("crearTablas rechaza una tabla que el modelo no tiene", async () => {
