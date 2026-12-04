@@ -2,8 +2,8 @@
 //
 // Parte el texto de una sentencia en piezas (tokens): palabras, números,
 // símbolos y cadenas. Los comentarios de línea («-- ...») se descartan.
-// Capítulo 4 (CREATE TABLE); capítulo 5 (cadenas, para DEFAULT); el capítulo
-// 10 lo amplía para SELECT.
+// Capítulo 4 (CREATE TABLE); capítulo 5 (cadenas, para DEFAULT); capítulo 10
+// (operadores y números con decimales, para las consultas).
 
 export class ErrorSQL extends Error {
   constructor(mensaje, posicion) {
@@ -13,7 +13,10 @@ export class ErrorSQL extends Error {
   }
 }
 
-const SIMBOLOS = new Set(["(", ")", ",", ";"]);
+const SIMBOLOS = new Set(["(", ")", ",", ";", ".", "*", "+", "-", "/",
+                          "=", "<", ">"]);
+// Operadores de dos caracteres; se miran antes que los de uno.
+const DOBLES = new Set(["<>", "<=", ">=", "!="]);
 
 export function trocear(texto) {
   const piezas = [];
@@ -41,13 +44,23 @@ export function trocear(texto) {
       piezas.push({ tipo: "cadena", valor, posicion: inicio });
       continue;
     }
-    if (SIMBOLOS.has(c)) { piezas.push({ tipo: "simbolo", valor: c, posicion: i }); i++; continue; }
-    if (/[0-9]/.test(c)) {
+    const doble = texto.slice(i, i + 2);
+    if (DOBLES.has(doble)) {
+      piezas.push({ tipo: "simbolo", valor: doble === "!=" ? "<>" : doble, posicion: i });
+      i += 2;
+      continue;
+    }
+    if (/[0-9]/.test(c)) {                              // 42, 3.5
       const inicio = i;
       while (i < texto.length && /[0-9]/.test(texto[i])) i++;
+      if (texto[i] === "." && /[0-9]/.test(texto[i + 1] ?? "")) {
+        i++;
+        while (i < texto.length && /[0-9]/.test(texto[i])) i++;
+      }
       piezas.push({ tipo: "numero", valor: Number(texto.slice(inicio, i)), posicion: inicio });
       continue;
     }
+    if (SIMBOLOS.has(c)) { piezas.push({ tipo: "simbolo", valor: c, posicion: i }); i++; continue; }
     if (/[A-Za-z_]/.test(c)) {
       const inicio = i;
       while (i < texto.length && /[A-Za-z0-9_]/.test(texto[i])) i++;
