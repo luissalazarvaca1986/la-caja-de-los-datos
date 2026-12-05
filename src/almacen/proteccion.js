@@ -1,4 +1,4 @@
-// Proteger una tabla: un solo hecho del juego, tres escrituras. Capítulo 11.
+// Proteger una tabla: un hecho del juego, tres escrituras. Capítulo 11.
 //
 // Cuando el analista llega a la tabla correcta y resuelve el reto, el juego
 // tiene que dejar constancia de tres cosas:
@@ -19,7 +19,8 @@ import { ErrorDato, ahora } from "../sql/tipos.js";
 // Guarda un viaje acertado y protege su tabla de destino. «tablas» trae las
 // definiciones de viaje y proteccion. Devuelve el viaje y la protección
 // guardados, con sus id.
-export async function protegerTabla(db, tablas, viaje, { modelo, reloj = new Date() }) {
+export async function protegerTabla(db, tablas, viaje,
+                                    { modelo, reloj = new Date() }) {
   const v = prepararFila(tablas.viaje, viaje, reloj);
   if (v.acertado !== true)
     throw new ErrorDato("Solo un viaje acertado protege una tabla");
@@ -31,9 +32,13 @@ export async function protegerTabla(db, tablas, viaje, { modelo, reloj = new Dat
   comprobarNombresDeTabla(modelo, tablas.proteccion, p);
 
   return new Promise((resolver, rechazar) => {
-    const tx = db.transaction(["mision", "viaje", "proteccion"], "readwrite");
+    const tx = db.transaction(["mision", "viaje", "proteccion"],
+                              "readwrite");
     let motivo = null;
-    const abortar = (mensaje) => { motivo = new ErrorDato(mensaje); tx.abort(); };
+    const abortar = (mensaje) => {
+      motivo = new ErrorDato(mensaje);
+      tx.abort();
+    };
     tx.oncomplete = () => resolver({ viaje: v, proteccion: p });
     // Si abortamos nosotros, el motivo es nuestro. Si falla una petición, el
     // error está en ella: tx.error aún es null en ese momento (capítulo 8).
@@ -45,7 +50,8 @@ export async function protegerTabla(db, tablas, viaje, { modelo, reloj = new Dat
     leer.onsuccess = () => {
       const mision = leer.result;
       if (!mision)
-        return abortar(`viaje.mision_id = ${v.mision_id}: no existe esa misión`);
+        return abortar(`viaje.mision_id = ${v.mision_id}: `
+                       + "no existe esa misión");
       const siguiente = mision.viajes_usados + 1;
       if (v.numero !== siguiente)
         return abortar(`viaje.numero = ${v.numero}: el siguiente viaje `
@@ -90,13 +96,16 @@ export function proteccionesCoherentes(db, misionId) {
         cursor.continue();
       };
     };
-    recorrer("viaje", (f) => f.acertado === true, (f) => acertados.add(f.tabla_destino));
+    recorrer("viaje", (f) => f.acertado === true,
+             (f) => acertados.add(f.tabla_destino));
     recorrer("proteccion", () => true, (f) => protegidas.add(f.tabla));
     tx.oncomplete = () => {
-      const sinProteger = [...acertados].filter(t => !protegidas.has(t)).sort();
-      const sinViaje = [...protegidas].filter(t => !acertados.has(t)).sort();
-      resolver({ sinProteger, sinViaje,
-                 coinciden: sinProteger.length === 0 && sinViaje.length === 0 });
+      const sinProteger = [...acertados]
+        .filter(t => !protegidas.has(t)).sort();
+      const sinViaje = [...protegidas]
+        .filter(t => !acertados.has(t)).sort();
+      const coinciden = sinProteger.length === 0 && sinViaje.length === 0;
+      resolver({ sinProteger, sinViaje, coinciden });
     };
     tx.onerror = (e) => rechazar(e.target.error ?? tx.error);
   });
