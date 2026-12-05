@@ -83,7 +83,7 @@ export async function guardarFila(db, tabla, fila, { modelo, reloj = new Date() 
         evento.preventDefault();           // que el error no aborte nada más que esta escritura
         const e = peticion.error;
         rechazar(e && e.name === "ConstraintError"
-          ? new ErrorDato(`${tabla.nombre}: la fila repite la clave primaria o una columna UNIQUE`)
+          ? new ErrorDato(`${tabla.nombre}: la fila repite la clave primaria, una columna UNIQUE o un índice único`)
           : e);
       };
     });

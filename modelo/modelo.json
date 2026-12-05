@@ -120,6 +120,14 @@
         "tabla": "mision",
         "campoDestino": "id"
       }
+    ],
+    "indices": [
+      {
+        "nombre": "viaje_mision",
+        "campos": [
+          "mision_id"
+        ]
+      }
     ]
   },
   "proteccion": {
@@ -155,6 +163,16 @@
         "campo": "mision_id",
         "tabla": "mision",
         "campoDestino": "id"
+      }
+    ],
+    "indices": [
+      {
+        "nombre": "proteccion_mision_tabla",
+        "campos": [
+          "mision_id",
+          "tabla"
+        ],
+        "unico": true
       }
     ]
   },

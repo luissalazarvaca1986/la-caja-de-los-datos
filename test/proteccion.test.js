@@ -8,7 +8,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { IDBFactory } from "fake-indexeddb";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
+globalThis.IDBKeyRange ??= IDBKeyRange;   // en el navegador ya existe
 
 import { generarDDL } from "../src/sql/ddl.js";
 import { crearTablas } from "../src/almacen/crear-tablas.js";

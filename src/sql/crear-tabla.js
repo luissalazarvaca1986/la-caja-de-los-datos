@@ -3,11 +3,12 @@
 // La definición que devuelve tiene la misma forma que cada tabla de
 // modelo/modelo.json:
 //   { nombre, campos: [{ nombre, tipo, pk?, obligatorio?, unico?, omision? }],
-//     relaciones: [{ campo, tabla, campoDestino }] }
+//     relaciones: [{ campo, tabla, campoDestino }],
+//     indices?: [{ nombre, campos, unico? }] }
 // así que el modelo y el SQL dicen lo mismo, y una prueba lo comprueba.
 //
 // Admite solo lo que el modelo del juego necesita, y rechaza el resto con un
-// mensaje claro. Capítulo 4; DEFAULT, capítulo 5.
+// mensaje claro. Capítulo 4; DEFAULT, capítulo 5; CREATE INDEX, capítulo 12.
 
 import { ErrorSQL, trocear } from "./lexico.js";
 import { comprobarValor, evaluarOmision } from "./tipos.js";
@@ -152,15 +153,74 @@ function leerCrearTabla(l) {
   return { nombre, campos, relaciones };
 }
 
-// Analiza un texto con una o más sentencias CREATE TABLE separadas por «;».
-// Devuelve la lista de definiciones, en el orden en que aparecen.
-export function analizarCrearTablas(texto) {
+// CREATE [UNIQUE] INDEX nombre ON tabla (columna, ...). Capítulo 12.
+// Devuelve { nombre, tabla, campos, unico? }.
+function leerCrearIndice(l) {
+  l.palabra("CREATE");
+  const unico = l.esPalabra("UNIQUE");
+  if (unico) l.palabra("UNIQUE");
+  l.palabra("INDEX");
+  const nombre = l.nombre();
+  l.palabra("ON");
+  const tabla = l.nombre();
+  const campos = [];
+  l.simbolo("(");
+  do {
+    if (campos.length) l.simbolo(",");
+    const campo = l.nombre();
+    if (campos.includes(campo))
+      throw new ErrorSQL(`La columna «${campo}» está repetida en el índice «${nombre}»`);
+    campos.push(campo);
+  } while (l.esSimbolo(","));
+  l.simbolo(")");
+  return unico ? { nombre, tabla, campos, unico } : { nombre, tabla, campos };
+}
+
+// Comprueba un índice contra la definición de su tabla: que sus columnas
+// existen y que su nombre no choca con otro índice de la tabla, tampoco con
+// los que crea UNIQUE en una columna (se llaman como la columna).
+export function comprobarIndice(indice, tabla) {
+  for (const c of indice.campos)
+    if (!tabla.campos.some(x => x.nombre === c))
+      throw new ErrorSQL(`El índice «${indice.nombre}» usa «${c}», que no es una columna de «${tabla.nombre}»`);
+  const ocupados = [
+    ...tabla.campos.filter(c => c.unico).map(c => c.nombre),
+    ...(tabla.indices ?? []).map(i => i.nombre),
+  ];
+  if (ocupados.includes(indice.nombre))
+    throw new ErrorSQL(`La tabla «${tabla.nombre}» ya tiene un índice llamado «${indice.nombre}»`);
+}
+
+// Analiza un texto con sentencias CREATE TABLE y CREATE INDEX separadas por
+// «;». Devuelve { tablas, indices }, cada lista en el orden del texto.
+export function analizarDDL(texto) {
   const l = new Lector(trocear(texto));
   const tablas = [];
+  const indices = [];
   while (!l.fin()) {
     if (l.esSimbolo(";")) { l.siguiente(); continue; }
-    tablas.push(leerCrearTabla(l));
+    const p = l.piezas[l.i + 1];
+    const esIndice = p && p.tipo === "palabra"
+      && ["INDEX", "UNIQUE"].includes(p.valor.toUpperCase());
+    if (esIndice) indices.push(leerCrearIndice(l));
+    else tablas.push(leerCrearTabla(l));
     if (!l.fin()) l.simbolo(";");
+  }
+  return { tablas, indices };
+}
+
+// Analiza un texto con sentencias CREATE TABLE (y, si las hay, CREATE INDEX
+// sobre esas mismas tablas). Devuelve la lista de definiciones, en el orden
+// en que aparecen; cada índice queda en la lista «indices» de su tabla, como
+// en modelo.json.
+export function analizarCrearTablas(texto) {
+  const { tablas, indices } = analizarDDL(texto);
+  for (const i of indices) {
+    const tabla = tablas.find(t => t.nombre === i.tabla);
+    if (!tabla) throw new ErrorSQL(`El índice «${i.nombre}» es de «${i.tabla}», que no está en este texto`);
+    comprobarIndice(i, tabla);
+    const { tabla: _, ...definicion } = i;
+    (tabla.indices ??= []).push(definicion);
   }
   return tablas;
 }

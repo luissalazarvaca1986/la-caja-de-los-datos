@@ -171,7 +171,7 @@ test("UNIQUE: dos ransomware no pueden llamarse igual", async () => {
   await guardar(db, tabla("lenguaje"), { id: 1, nombre: "prueba" });
   await guardar(db, tabla("moneda_rescate"), { id: 1, codigo: "XMR", nombre: "prueba" });
   await guardar(db, t, fila(1, PERSEFONE_NFC));
-  await assert.rejects(guardar(db, t, fila(2, PERSEFONE_NFC)), /repite la clave primaria o una columna UNIQUE/);
+  await assert.rejects(guardar(db, t, fila(2, PERSEFONE_NFC)), /repite la clave primaria, una columna UNIQUE o un índice único/);
   // La misma Perséfone escrita con la tilde descompuesta: también se rechaza,
   // porque el juego normaliza antes de guardar.
   await assert.rejects(guardar(db, t, fila(2, PERSEFONE_NFD)), /repite/);

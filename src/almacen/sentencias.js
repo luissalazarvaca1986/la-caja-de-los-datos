@@ -122,7 +122,7 @@ function insertar(db, arbol, tabla, catalogo, reloj) {
         p.onsuccess = () => siguiente(i + 1);
         p.onerror = (e) => {
           e.preventDefault();
-          fallar(new ErrorDato(`${tabla.nombre}: la fila repite la clave primaria o una columna UNIQUE`));
+          fallar(new ErrorDato(`${tabla.nombre}: la fila repite la clave primaria, una columna UNIQUE o un índice único`));
         };
       });
     };
@@ -165,7 +165,7 @@ function actualizar(db, arbol, tabla, catalogo) {
           p.onsuccess = () => siguiente(i + 1);
           p.onerror = (e) => {
             e.preventDefault();
-            fallar(new ErrorDato(`${tabla.nombre}: la fila repetiría una columna UNIQUE`));
+            fallar(new ErrorDato(`${tabla.nombre}: la fila repetiría una columna UNIQUE o un índice único`));
           };
         });
       };

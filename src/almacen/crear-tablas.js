@@ -7,10 +7,13 @@
 // hacer ---tipos, longitudes, NOT NULL, DEFAULT--- lo hace cumplir el juego al
 // guardar (almacen/guardar.js, capítulo 5), y REFERENCES también
 // (almacen/referencias.js, capítulo 6).
+// Cada CREATE INDEX crea un índice de IndexedDB en el almacén de su tabla:
+// con una columna, su ruta de clave es esa columna; con varias, la lista de
+// columnas, y la clave del índice es un array (capítulo 12).
 // Capítulo 4; el capítulo 8 explica IndexedDB por dentro, y el 12, los
 // índices.
 
-import { analizarCrearTablas } from "../sql/crear-tabla.js";
+import { analizarDDL, comprobarIndice } from "../sql/crear-tabla.js";
 import { ErrorSQL } from "../sql/lexico.js";
 
 // El almacén del catálogo (capítulo 9). Su nombre empieza por «@», y el
@@ -22,6 +25,11 @@ const esperar = (peticion) => new Promise((resolver, rechazar) => {
   peticion.onsuccess = () => resolver(peticion.result);
   peticion.onerror = () => rechazar(peticion.error);
 });
+
+function crearIndice(almacen, indice) {
+  const ruta = indice.campos.length === 1 ? indice.campos[0] : indice.campos;
+  almacen.createIndex(indice.nombre, ruta, { unique: !!indice.unico });
+}
 
 // Comprueba lo que se puede comprobar antes de tocar la base: que no se crea
 // dos veces la misma tabla y que cada REFERENCES señala a una tabla que ya
@@ -48,8 +56,20 @@ export function comprobarReferencias(tablas, existentes = []) {
 // la misma transacción que crea los almacenes (capítulo 9).
 export async function crearTablas(fabrica, nombreBase, ddl,
                                   existentes = [], { modelo } = {}) {
-  const tablas = analizarCrearTablas(ddl);
+  const { tablas, indices } = analizarDDL(ddl);
   comprobarReferencias(tablas, existentes);
+  // Cada índice va con su tabla: una del mismo texto o una que ya existe.
+  const sobreExistentes = [];
+  for (const i of indices) {
+    const { tabla: nombre, ...definicion } = i;
+    const nueva = tablas.find(t => t.nombre === nombre);
+    const vieja = existentes.find(t => t.nombre === nombre);
+    if (!nueva && !vieja)
+      throw new ErrorSQL(`El índice «${i.nombre}» es de «${nombre}», que no existe`);
+    comprobarIndice(i, nueva ?? vieja);
+    if (nueva) (nueva.indices ??= []).push(definicion);
+    else sobreExistentes.push(i);
+  }
   if (modelo)
     for (const t of tablas)
       if (!Object.hasOwn(modelo, t.nombre))
@@ -76,12 +96,20 @@ export async function crearTablas(fabrica, nombreBase, ddl,
       });
       for (const c of t.campos.filter(c => c.unico))
         almacen.createIndex(c.nombre, c.nombre, { unique: true });
+      for (const i of t.indices ?? []) crearIndice(almacen, i);
     }
+    // Un índice nuevo sobre un almacén con datos se rellena con lo que ya
+    // hay; si un índice único encuentra dos iguales, la actualización
+    // entera se aborta con ConstraintError.
+    for (const i of sobreExistentes)
+      crearIndice(peticion.transaction.objectStore(i.tabla), i);
     if (modelo) {
       const catalogo = db.objectStoreNames.contains(CATALOGO)
         ? peticion.transaction.objectStore(CATALOGO)
         : db.createObjectStore(CATALOGO, { keyPath: "nombre" });
       for (const t of tablas) catalogo.put(modelo[t.nombre]);
+      for (const i of sobreExistentes)
+        if (Object.hasOwn(modelo, i.tabla)) catalogo.put(modelo[i.tabla]);
     }
   };
   const db = await esperar(peticion);

@@ -116,7 +116,7 @@ test("uno a uno: una misión no puede tener dos órdenes de captura", async () =
   await guardar("mision", { analista_id: 1, ransomware_id: 1 });
   const orden = { mision_id: 1, ransomware_id: 1, emitida_en: "2026-12-04 10:00:00" };
   await guardar("orden_captura", orden);
-  await assert.rejects(guardar("orden_captura", orden), /repite la clave primaria o una columna UNIQUE/);
+  await assert.rejects(guardar("orden_captura", orden), /repite la clave primaria, una columna UNIQUE o un índice único/);
   db.close();
 });
 

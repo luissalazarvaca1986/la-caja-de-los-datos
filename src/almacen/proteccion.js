@@ -57,17 +57,15 @@ export async function protegerTabla(db, tablas, viaje,
         return abortar(`viaje.numero = ${v.numero}: el siguiente viaje `
                        + `de la misión ${mision.id} es el ${siguiente}`);
       // ¿Ya estaba protegida? Una tabla protegida no vuelve a ser destino.
-      // Sin índice por mision_id, se recorre el almacén (capítulo 12).
+      // El índice único (mision_id, tabla) va directo a esa pareja
+      // (capítulo 12); y si alguien escribe por otro camino, el mismo
+      // índice rechaza la segunda protección.
       const protecciones = tx.objectStore("proteccion");
-      protecciones.openCursor().onsuccess = (e) => {
-        const cursor = e.target.result;
-        if (cursor) {
-          const ya = cursor.value;
-          if (ya.mision_id === v.mision_id && ya.tabla === p.tabla)
-            return abortar(`La tabla «${p.tabla}» ya está protegida `
-                           + `en la misión ${mision.id}`);
-          return cursor.continue();
-        }
+      const indice = protecciones.index("proteccion_mision_tabla");
+      indice.get([v.mision_id, p.tabla]).onsuccess = (e) => {
+        if (e.target.result)
+          return abortar(`La tabla «${p.tabla}» ya está protegida `
+                         + `en la misión ${mision.id}`);
         // Las tres escrituras. Si cualquiera falla, la transacción se
         // aborta y las otras dos se deshacen con ella.
         misiones.put({ ...mision, viajes_usados: siguiente });
@@ -81,24 +79,27 @@ export async function protegerTabla(db, tablas, viaje,
 }
 
 // ¿Coinciden los destinos de los viajes acertados de la misión con sus
-// tablas protegidas? Devuelve las que sobran en cada lado.
+// tablas protegidas? Devuelve las que sobran en cada lado. Lee solo las
+// filas de la misión, por los índices (capítulo 12).
 export function proteccionesCoherentes(db, misionId) {
   return new Promise((resolver, rechazar) => {
     const tx = db.transaction(["viaje", "proteccion"]);
     const acertados = new Set();
     const protegidas = new Set();
-    const recorrer = (almacen, siEs, anotar) => {
-      tx.objectStore(almacen).openCursor().onsuccess = (e) => {
-        const cursor = e.target.result;
-        if (!cursor) return;
-        if (cursor.value.mision_id === misionId && siEs(cursor.value))
-          anotar(cursor.value);
-        cursor.continue();
-      };
+    const viajes = tx.objectStore("viaje").index("viaje_mision");
+    viajes.getAll(misionId).onsuccess = (e) => {
+      for (const f of e.target.result)
+        if (f.acertado === true) acertados.add(f.tabla_destino);
     };
-    recorrer("viaje", (f) => f.acertado === true,
-             (f) => acertados.add(f.tabla_destino));
-    recorrer("proteccion", () => true, (f) => protegidas.add(f.tabla));
+    // Las claves del índice compuesto son [mision_id, tabla]. Todas las
+    // de la misión van entre [misionId] y [misionId, []]: un array más
+    // corto va antes, y un array va después de cualquier texto.
+    const desde = [misionId], hasta = [misionId, []];
+    const rango = IDBKeyRange.bound(desde, hasta);
+    tx.objectStore("proteccion").index("proteccion_mision_tabla")
+      .getAll(rango).onsuccess = (e) => {
+        for (const f of e.target.result) protegidas.add(f.tabla);
+      };
     tx.oncomplete = () => {
       const sinProteger = [...acertados]
         .filter(t => !protegidas.has(t)).sort();

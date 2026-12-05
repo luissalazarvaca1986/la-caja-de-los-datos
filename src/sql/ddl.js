@@ -1,4 +1,5 @@
-// Del modelo (modelo/modelo.json) al DDL: las sentencias CREATE TABLE.
+// Del modelo (modelo/modelo.json) al DDL: las sentencias CREATE TABLE y,
+// detrás de cada tabla, sus CREATE INDEX (capítulo 12).
 //
 // El modelo es la única fuente; este DDL se genera, no se escribe a mano.
 // Las tablas salen ordenadas para que cada una se cree después de las que
@@ -39,7 +40,14 @@ export function tablaSQL(tabla) {
   lineas.push(`CREATE TABLE ${tabla.nombre} (`);
   lineas.push(tabla.campos.map(c => "  " + columnaSQL(c, tabla.relaciones)).join(",\n"));
   lineas.push(");");
+  for (const i of tabla.indices ?? []) lineas.push(indiceSQL(tabla, i));
   return lineas.join("\n");
+}
+
+export function indiceSQL(tabla, indice) {
+  const unico = indice.unico ? "UNIQUE " : "";
+  return `CREATE ${unico}INDEX ${indice.nombre} ON ${tabla.nombre} `
+    + `(${indice.campos.join(", ")});`;
 }
 
 export function generarDDL(modelo) {

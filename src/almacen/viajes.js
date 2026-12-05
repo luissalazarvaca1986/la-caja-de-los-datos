@@ -50,9 +50,9 @@ export async function registrarViaje(db, tablaViaje, viaje, { modelo }) {
   });
 }
 
-// ¿Coincide viajes_usados con los viajes guardados de la misión? Recorre todo
-// el almacén viaje: sin un índice por mision_id no hay otra forma (el
-// capítulo 12 trata de índices).
+// ¿Coincide viajes_usados con los viajes guardados de la misión? Los cuenta
+// por el índice viaje_mision, sin leer los viajes de otras misiones
+// (capítulo 12; hasta entonces recorría el almacén entero).
 export function viajesCoherentes(db, misionId) {
   return new Promise((resolver, rechazar) => {
     const tx = db.transaction(["mision", "viaje"]);
@@ -61,12 +61,8 @@ export function viajesCoherentes(db, misionId) {
     tx.objectStore("mision").get(misionId).onsuccess = (e) => {
       guardado = e.target.result?.viajes_usados;
     };
-    tx.objectStore("viaje").openCursor().onsuccess = (e) => {
-      const cursor = e.target.result;
-      if (!cursor) return;
-      if (cursor.value.mision_id === misionId) contados++;
-      cursor.continue();
-    };
+    const indice = tx.objectStore("viaje").index("viaje_mision");
+    indice.count(misionId).onsuccess = (e) => { contados = e.target.result; };
     tx.oncomplete = () =>
       resolver({ guardado, contados, coinciden: guardado === contados });
     // El error está en la petición que falló: tx.error no se rellena hasta

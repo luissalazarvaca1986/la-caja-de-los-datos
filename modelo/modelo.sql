@@ -64,6 +64,7 @@ CREATE TABLE viaje (
   tabla_destino VARCHAR(30) NOT NULL,
   acertado BOOLEAN NOT NULL
 );
+CREATE INDEX viaje_mision ON viaje (mision_id);
 
 -- Tablas protegidas en una misión.
 CREATE TABLE proteccion (
@@ -72,6 +73,7 @@ CREATE TABLE proteccion (
   tabla VARCHAR(30) NOT NULL,
   protegida_en TIMESTAMP NOT NULL
 );
+CREATE UNIQUE INDEX proteccion_mision_tabla ON proteccion (mision_id, tabla);
 
 -- Pistas entregadas tras un acierto: de ruta o del virus.
 CREATE TABLE pista (
