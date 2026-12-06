@@ -25,11 +25,13 @@ export class ErrorPartida extends Error {
 // { destino, n, N }.
 export function saltar({ vec, desde, prohibidas, azar }) {
   const d = distancias(vec, desde);
-  const libres = Object.keys(d).filter(t => t !== desde && !prohibidas.has(t)).sort();
+  const libres = Object.keys(d)
+    .filter(t => t !== desde && !prohibidas.has(t)).sort();
   if (libres.length === 0)
-    throw new ErrorPartida(`Desde «${desde}» no queda ninguna tabla libre adonde saltar`);
+    throw new ErrorPartida(`Desde «${desde}» no queda ninguna tabla libre`);
   const N = Math.max(...libres.map(t => d[t]));
-  const conDestino = [...new Set(libres.map(t => d[t]))].sort((a, b) => a - b);
+  const conDestino = [...new Set(libres.map(t => d[t]))]
+    .sort((a, b) => a - b);
   let n = entero(azar, 1, N);
   if (!conDestino.includes(n)) n = elegir(azar, conDestino);
   const destino = elegir(azar, libres.filter(t => d[t] === n));

@@ -14,7 +14,7 @@ import { ErrorPartida } from "./salto.js";
 export function caracteristicas(modelo, nombre) {
   const t = modelo[nombre];
   const lista = [
-    { texto: `Su nombre empieza por «${nombre[0]}».`, cumple: (x) => x[0] === nombre[0] },
+    { texto: `Su nombre empieza por la letra ${nombre[0]}.`, cumple: (x) => x[0] === nombre[0] },
     { texto: `Su nombre tiene ${nombre.length} caracteres.`, cumple: (x) => x.length === nombre.length },
     { texto: `Tiene ${t.campos.length} columnas.`, cumple: (x) => modelo[x].campos.length === t.campos.length },
   ];

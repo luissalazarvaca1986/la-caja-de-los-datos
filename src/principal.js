@@ -7,6 +7,7 @@
 import { crearMotor } from "./motor/motor.js";
 import { pintarInicio, pintarError } from "./vista/inicio.js";
 import { pintarMision } from "./vista/partida.js";
+import { conSemilla } from "./partida/azar.js";
 
 async function pedir(ruta, como) {
   const respuesta = await fetch(new URL(ruta, import.meta.url));
@@ -32,10 +33,16 @@ const cargarContenido = async () => ({
   retos: (await pedir("../datos/retos.json", "json")).retos,
 });
 
+// En la dirección: ?rapido quita las pausas de las animaciones, y ?semilla=N
+// fija el azar (la misma semilla, la misma partida): para las comprobaciones
+// y para las capturas del libro.
+const parametros = new URLSearchParams(location.search);
+const semilla = parametros.get("semilla");
+const azar = semilla === null ? Math.random : conSemilla(Number(semilla));
+const pausa = parametros.has("rapido") ? 0 : 300;
+
 const raiz = document.querySelector("main");
-const motor = crearMotor(indexedDB, { cargar, cargarBanco, cargarContenido });
-// ?rapido en la dirección quita las pausas de las animaciones (comprobaciones).
-const pausa = new URLSearchParams(location.search).has("rapido") ? 0 : 300;
+const motor = crearMotor(indexedDB, { cargar, cargarBanco, cargarContenido, azar });
 let posiciones = null, imagenes = {}, actual = null;
 
 const fallo = (error) => pintarError(raiz, error);

@@ -176,7 +176,8 @@ export async function viajar(db, catalogo, id, destino, opcionId,
     { mision_id: id, tabla: r.protegida, protegida_en: momento }, reloj);
 
   await new Promise((ok, mal) => {
-    const tx = db.transaction(["mision", "viaje", "respuesta", "pista", "proteccion", EXPEDIENTE], "readwrite");
+    const tx = db.transaction(
+      ["mision", "viaje", "respuesta", "pista", "proteccion", EXPEDIENTE], "readwrite");
     let motivo = null;
     tx.onerror = (e) => { motivo ??= e.target.error; };
     tx.onabort = () => mal(motivo ?? tx.error);
@@ -186,20 +187,26 @@ export async function viajar(db, catalogo, id, destino, opcionId,
       const m = e.target.result;
       // Otra pestaña pudo viajar antes: el número tiene que ser el siguiente.
       if (m.viajes_usados + 1 !== numero) {
-        motivo = new ErrorDato(`El viaje ${numero} ya no es el siguiente de la misión ${id}`);
+        motivo = new ErrorDato(`El viaje ${numero} ya no es el siguiente`);
         return tx.abort();
       }
-      misiones.put({ ...m, viajes_usados: numero, tabla_virus: salto ? salto.destino : virus,
-                     resultado: fin ? fin.resultado : null, fin: fin ? momento : null });
+      misiones.put({ ...m, viajes_usados: numero,
+                     tabla_virus: salto ? salto.destino : virus,
+                     resultado: fin ? fin.resultado : null,
+                     fin: fin ? momento : null });
       tx.objectStore("viaje").add(viaje).onsuccess = (ev) => {
         const vid = ev.target.result;
         const fila = (tabla, f) => prepararFila(catalogo[tabla], f, reloj);
-        tx.objectStore("respuesta").add(fila("respuesta", { viaje_id: vid, opcion_id: opcionId, respondida_en: momento }));
-        if (rasgo) tx.objectStore("pista").add(fila("pista", { viaje_id: vid, tipo: "virus", texto: rasgo }));
-        if (siguiente) tx.objectStore("pista").add(fila("pista", { viaje_id: vid, tipo: "ruta", texto: siguiente.pista }));
+        tx.objectStore("respuesta").add(fila("respuesta",
+          { viaje_id: vid, opcion_id: opcionId, respondida_en: momento }));
+        if (rasgo) tx.objectStore("pista").add(fila("pista",
+          { viaje_id: vid, tipo: "virus", texto: rasgo }));
+        if (siguiente) tx.objectStore("pista").add(fila("pista",
+          { viaje_id: vid, tipo: "ruta", texto: siguiente.pista }));
       };
       if (proteccion) tx.objectStore("proteccion").add(proteccion);
-      tx.objectStore(EXPEDIENTE).put({ ...d.expediente, pendiente: siguiente });
+      tx.objectStore(EXPEDIENTE)
+        .put({ ...d.expediente, pendiente: siguiente });
     };
   });
 
