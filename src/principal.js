@@ -22,8 +22,11 @@ async function cargar() {
   return { ddl, modelo };
 }
 
+// En cada arranque: el banco de arte crece sin tocar el juego (capítulo 14).
+const cargarBanco = () => pedir("../datos/assets.json", "json");
+
 const raiz = document.querySelector("main");
-const motor = crearMotor(indexedDB, { cargar });
+const motor = crearMotor(indexedDB, { cargar, cargarBanco });
 motor.arrancar().then(
   (datos) => pintarInicio(raiz, datos),
   (error) => pintarError(raiz, error),

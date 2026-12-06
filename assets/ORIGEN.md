@@ -6,9 +6,18 @@
 > El juego las busca por su ruta (`assets/tablas/<tabla>.svg`,
 > `assets/estados/<estado>.svg`), así que no hay que tocar código.
 
-Si la recreada no es SVG (por ejemplo, PNG), cambia también la extensión
-en su fila de la tabla `asset` cuando exista (capítulo 14). Mientras todas
-sean SVG, basta con reemplazar el archivo.
+**Conserva el nombre y la extensión (`.svg`).** El catálogo del banco
+(`datos/assets.json`, tabla `asset` de la base) guarda la ruta de cada
+imagen, y el juego solo **añade** las rutas nuevas a la base al arrancar:
+nunca borra ni cambia una fila que ya está (capítulo 14). Una imagen
+recreada con el mismo nombre se ve sin más; con otra extensión, las bases de
+quien ya jugó seguirían apuntando al archivo viejo, y una segunda imagen para
+la misma tabla la rechaza la base (`asset.tabla` es `UNIQUE`).
+
+**Para añadir una imagen nueva:** déjala en `assets/tablas/` (con el nombre
+de la tabla que ilustra) o en `assets/estados/`, y ejecuta
+`python3 tools/banco.py`, que regenera `datos/assets.json` leyendo las
+medidas de cada archivo.
 
 ## De dónde salen
 

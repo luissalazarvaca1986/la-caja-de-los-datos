@@ -8,9 +8,12 @@
 //     2026-12-05). modelo.sql y modelo.json solo se leen para crearla, la
 //     primera vez que se abre el juego en ese navegador.
 //   - Si algo falla, el motor rechaza con un error que se puede enseñar.
+//   - El arte no es la partida: si el banco no se puede sincronizar, el
+//     juego arranca igual y el motor dice qué faltó (capítulo 14).
 
 import { crearTablas, CATALOGO } from "../almacen/crear-tablas.js";
 import { leerCatalogo, auditarBase } from "../almacen/catalogo.js";
+import { sincronizarBanco, imagenesDeTablas } from "../almacen/banco.js";
 
 export const NOMBRE_BASE = "la-caja-de-los-datos";
 
@@ -37,22 +40,32 @@ async function abrirBase(fabrica, nombre, cargar) {
 
 // «fabrica» es indexedDB en el navegador; en las pruebas, una implementación
 // en memoria. «cargar» devuelve { ddl, modelo }: en el navegador, los pide al
-// servidor; en las pruebas, los lee del disco.
-export function crearMotor(fabrica, { cargar, nombre = NOMBRE_BASE }) {
+// servidor; en las pruebas, los lee del disco. «cargarBanco», si se da,
+// devuelve las filas del banco de arte (datos/assets.json): se pide en cada
+// arranque, porque el banco crece sin tocar el juego (capítulo 14).
+export function crearMotor(fabrica, { cargar, cargarBanco, nombre = NOMBRE_BASE }) {
   let db = null;
   return {
-    // Primera petición de la vista: qué tablas tiene la base y si cumple su
-    // modelo. Las tablas salen del catálogo guardado en la base.
+    // Primera petición de la vista: qué tablas tiene la base, con qué imagen,
+    // y si cumple su modelo. Todo sale de la base: el catálogo y «asset».
     async arrancar() {
       db ??= await abrirBase(fabrica, nombre, cargar);
       const catalogo = await leerCatalogo(db);
+      let banco = { nuevas: 0, rechazadas: [] };
+      if (cargarBanco) {
+        try { banco = await sincronizarBanco(db, catalogo, await cargarBanco()); }
+        catch (e) { banco.rechazadas.push({ ruta: "datos/assets.json", motivo: e.message }); }
+      }
+      const imagenes = await imagenesDeTablas(db, Object.keys(catalogo));
       const problemas = await auditarBase(db);
       return {
         tablas: Object.values(catalogo).map(t => ({
           nombre: t.nombre,
           descripcion: t.descripcion,
           columnas: t.campos.length,
+          imagen: imagenes[t.nombre] ?? null,
         })),
+        banco,
         problemas: problemas.length,
       };
     },

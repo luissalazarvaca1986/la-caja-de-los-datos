@@ -1,0 +1,139 @@
+[
+  {
+    "ruta": "assets/tablas/analista.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "analista"
+  },
+  {
+    "ruta": "assets/tablas/asset.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "asset"
+  },
+  {
+    "ruta": "assets/tablas/concepto.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "concepto"
+  },
+  {
+    "ruta": "assets/tablas/escena.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "escena"
+  },
+  {
+    "ruta": "assets/tablas/familia.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "familia"
+  },
+  {
+    "ruta": "assets/tablas/lenguaje.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "lenguaje"
+  },
+  {
+    "ruta": "assets/tablas/mision.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "mision"
+  },
+  {
+    "ruta": "assets/tablas/moneda_rescate.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "moneda_rescate"
+  },
+  {
+    "ruta": "assets/tablas/opcion.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "opcion"
+  },
+  {
+    "ruta": "assets/tablas/orden_captura.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "orden_captura"
+  },
+  {
+    "ruta": "assets/tablas/pista.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "pista"
+  },
+  {
+    "ruta": "assets/tablas/pregunta.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "pregunta"
+  },
+  {
+    "ruta": "assets/tablas/proteccion.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "proteccion"
+  },
+  {
+    "ruta": "assets/tablas/ransomware.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "ransomware"
+  },
+  {
+    "ruta": "assets/tablas/respuesta.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "respuesta"
+  },
+  {
+    "ruta": "assets/tablas/vector_entrada.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "vector_entrada"
+  },
+  {
+    "ruta": "assets/tablas/viaje.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24,
+    "tabla": "viaje"
+  },
+  {
+    "ruta": "assets/estados/cifrada.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24
+  },
+  {
+    "ruta": "assets/estados/lupa.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24
+  },
+  {
+    "ruta": "assets/estados/protegida.svg",
+    "tipo": "svg",
+    "ancho": 24,
+    "alto": 24
+  }
+]

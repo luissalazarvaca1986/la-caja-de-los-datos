@@ -109,7 +109,12 @@ test("una transacción no sobrevive a esperar otra cosa: TransactionInactiveErro
   const { db } = await misionEnCurso();
   const tx = db.transaction("mision", "readwrite");
   const misiones = tx.objectStore("mision");
-  await new Promise((ok) => setTimeout(ok, 0));     // esperar algo que no es la base
+  // Esperar algo que no es la base. Con setImmediate y no con setTimeout:
+  // fake-indexeddb desactiva la transacción con un setImmediate, y en Node el
+  // orden entre setTimeout(0) y setImmediate no está garantizado (falló 3 de
+  // 40 veces el 2026-12-06). En Chromium se comprueba con setTimeout, como en
+  // el libro (tex/fuentes/comprobar_en_chromium.mjs).
+  await new Promise((ok) => setImmediate(ok));
   assert.throws(() => misiones.put({ id: 1 }), (e) => e.name === "TransactionInactiveError");
   db.close();
 });

@@ -115,13 +115,14 @@ CREATE TABLE respuesta (
   respondida_en TIMESTAMP NOT NULL
 );
 
--- Las imágenes del banco de arte.
+-- Las imágenes del banco de arte; si ilustra una tabla del mapa, cuál.
 CREATE TABLE asset (
   id INTEGER PRIMARY KEY,
   ruta VARCHAR(120) NOT NULL UNIQUE,
   tipo VARCHAR(10) NOT NULL,
   ancho SMALLINT NOT NULL,
-  alto SMALLINT NOT NULL
+  alto SMALLINT NOT NULL,
+  tabla VARCHAR(30) UNIQUE
 );
 
 -- Qué imágenes acompañan a cada pregunta.

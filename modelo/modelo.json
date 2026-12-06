@@ -489,7 +489,7 @@
   },
   "asset": {
     "nombre": "asset",
-    "descripcion": "Las imágenes del banco de arte.",
+    "descripcion": "Las imágenes del banco de arte; si ilustra una tabla del mapa, cuál.",
     "campos": [
       {
         "nombre": "id",
@@ -516,9 +516,17 @@
         "nombre": "alto",
         "tipo": "SMALLINT",
         "obligatorio": true
+      },
+      {
+        "nombre": "tabla",
+        "tipo": "VARCHAR(30)",
+        "unico": true
       }
     ],
-    "relaciones": []
+    "relaciones": [],
+    "nombranTablas": [
+      "tabla"
+    ]
   },
   "escena": {
     "nombre": "escena",
