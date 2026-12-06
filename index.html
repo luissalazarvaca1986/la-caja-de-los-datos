@@ -4,11 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>¿Dónde en mi PC coloco mis datos?</title>
+  <!-- Sin icono todavía: «data:,» evita que el navegador pida /favicon.ico
+       y deje un 404 en la consola (comprobado en Chromium, capítulo 13). -->
+  <link rel="icon" href="data:,">
+  <script type="module" src="src/principal.js"></script>
 </head>
 <body>
   <main>
     <h1>¿Dónde en mi PC coloco mis datos?</h1>
-    <p>En construcción. El juego se escribe a la par que el libro.</p>
+    <p>Abriendo la base de datos del juego…</p>
   </main>
+  <script>
+    // Script clásico: este sí se ejecuta abierto desde el disco. Si el
+    // navegador bloquea el módulo (Chromium lo hace), el aviso se queda; si
+    // lo carga, el juego lo reemplaza. Capítulo 13.
+    if (location.protocol === "file:")
+      document.querySelector("main p").textContent =
+        "Abierto desde el disco, el navegador puede bloquear el juego. "
+        + "Si no arranca, sirve la carpeta por http (el README dice cómo) "
+        + "o juega en línea.";
+  </script>
 </body>
 </html>

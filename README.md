@@ -4,8 +4,8 @@ Código del juego que acompaña al libro **¿Dónde en mi PC coloco mis datos?**
 cuarto de la serie de Luis Alfonso Salazar Vaca: almacenamiento de datos
 acorde al análisis funcional del proyecto, para programadores principiantes.
 
-> **En construcción.** El repositorio está creado y publicado; el juego se
-> escribe a la par que el libro.
+> **En construcción.** El juego ya arranca: abre su base de datos y enseña
+> sus tablas. La partida se escribe a la par que el libro.
 
 ## El juego
 
@@ -41,6 +41,18 @@ JavaScript. Nada de servidores.
 **En línea:** <https://luissalazarvaca1986.github.io/la-caja-de-los-datos/>
 (GitHub Pages publica la rama `main` en cada empuje; ver
 `.github/workflows/pages.yml`).
+
+**En tu equipo:** el juego se carga como módulo de JavaScript, y abierto con
+doble clic desde el disco Chromium lo bloquea. Sirve la carpeta por http, por
+ejemplo con Python, y abre la dirección que te dé:
+
+```bash
+python3 -m http.server 8000      # y abre http://localhost:8000
+```
+
+La primera vez, el juego crea su base de datos en tu navegador a partir de
+`modelo/modelo.sql` y `modelo/modelo.json`. Desde entonces lee la base, no los
+archivos.
 
 ## Aviso
 
