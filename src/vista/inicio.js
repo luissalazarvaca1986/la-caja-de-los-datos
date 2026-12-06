@@ -11,7 +11,7 @@ function elemento(etiqueta, texto, atributos = {}) {
   return e;
 }
 
-export function pintarInicio(raiz, { tablas, banco, problemas }) {
+export function pintarInicio(raiz, { tablas, banco, problemas, enCurso }, acciones = {}) {
   raiz.replaceChildren(
     elemento("h1", "¿Dónde en mi PC coloco mis datos?"),
     elemento("p", "Eres analista del SOC. Un ransomware se mueve por la base de "
@@ -39,8 +39,20 @@ export function pintarInicio(raiz, { tablas, banco, problemas }) {
     li.append(elemento("code", t.nombre), ` — ${t.descripcion}`);
     lista.append(li);
   }
-  raiz.append(lista,
-    elemento("p", "La persecución está en construcción."));
+  // La partida (capítulo 15): empezar una misión, o seguir la que quedó a
+  // medias, que está en la base.
+  const botones = elemento("p");
+  if (acciones.alNueva) {
+    const nueva = elemento("button", "Misión nueva", { "data-nueva": "" });
+    nueva.addEventListener("click", acciones.alNueva);
+    botones.append(nueva);
+  }
+  if (enCurso && acciones.alContinuar) {
+    const seguir = elemento("button", `Continuar la misión ${enCurso}`, { "data-continuar": String(enCurso) });
+    seguir.addEventListener("click", () => acciones.alContinuar(enCurso));
+    botones.append(" ", seguir);
+  }
+  raiz.append(botones, lista);
 }
 
 export function pintarError(raiz, error) {

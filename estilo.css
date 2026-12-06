@@ -1,0 +1,28 @@
+/* El juego: lo justo para que se lea y se juegue. Capítulo 15. */
+body { font-family: system-ui, sans-serif; margin: 1rem; color: #1f2937; }
+.partida { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.columna-mapa { flex: 1 1 420px; max-width: 560px; }
+.columna-juego { flex: 1 1 320px; }
+.mapa { width: 100%; height: auto; }
+.mapa .relacion { stroke: #9ca3af; stroke-width: 1.2; }
+.mapa .relacion.recorrido { stroke: #2563eb; stroke-width: 3; }
+.mapa .tabla rect { fill: #e5e7eb; stroke: #6b7280; stroke-width: 1; }       /* gris: sin explorar */
+.mapa .tabla.explorada rect { fill: #ffffff; }
+.mapa .tabla.protegida rect { fill: #bbf7d0; stroke: #15803d; }              /* verde: protegida */
+.mapa .tabla.cifrada rect { fill: #fecaca; stroke: #b91c1c; }                /* rojo: cifrada */
+.mapa .tabla.jugador rect { stroke: #1d4ed8; stroke-width: 3; }
+.mapa .tabla.recorrido rect { stroke: #2563eb; stroke-width: 3; }
+/* Después de «recorrido»: un destino ofrecido se ve como destino aunque el
+   último viaje haya pasado por él. */
+.mapa .tabla.destino { cursor: pointer; }
+.mapa .tabla.destino rect { stroke: #d97706; stroke-width: 2.5; stroke-dasharray: 4 2; }
+.mapa .tabla.elegido rect { fill: #fde68a; }
+.mapa text { font-size: 10px; font-family: ui-monospace, monospace; pointer-events: none; }
+.destinos button.elegido { background: #fde68a; }
+.reto .opcion { display: block; margin: .3rem 0; }
+.anotaciones label { display: block; margin: .25rem 0; }
+.reto code { white-space: pre-wrap; }
+.escena { font-weight: bold; }
+.derrota { color: #b91c1c; }
+.victoria { color: #15803d; }
+.plazo { color: #b45309; }

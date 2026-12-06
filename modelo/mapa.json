@@ -1,0 +1,179 @@
+{
+  "_origen": "Generado por tools/diagrama.py --posiciones desde modelo/modelo.json. No editar a mano.",
+  "ancho": 429.5,
+  "alto": 561.9,
+  "tablas": {
+    "analista": {
+      "x": 396.8,
+      "y": 395.2,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "mision": {
+      "x": 303.9,
+      "y": 364.8,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "viaje": {
+      "x": 267.4,
+      "y": 278.6,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "proteccion": {
+      "x": 387.7,
+      "y": 261.4,
+      "ancho": 63.3,
+      "alto": 36.0
+    },
+    "pista": {
+      "x": 355.6,
+      "y": 77.9,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "ransomware": {
+      "x": 285.9,
+      "y": 450.7,
+      "ancho": 73.8,
+      "alto": 36.0
+    },
+    "familia": {
+      "x": 46.3,
+      "y": 483.9,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "vector_entrada": {
+      "x": 313.7,
+      "y": 543.9,
+      "ancho": 85.8,
+      "alto": 36.0
+    },
+    "lenguaje": {
+      "x": 402.5,
+      "y": 512.8,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "moneda_rescate": {
+      "x": 186.9,
+      "y": 530.2,
+      "ancho": 93.3,
+      "alto": 36.0
+    },
+    "concepto": {
+      "x": 27.9,
+      "y": 293.7,
+      "ancho": 55.8,
+      "alto": 36.0
+    },
+    "pregunta": {
+      "x": 47.5,
+      "y": 150.2,
+      "ancho": 55.8,
+      "alto": 36.0
+    },
+    "opcion": {
+      "x": 208.9,
+      "y": 197.6,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "respuesta": {
+      "x": 140.4,
+      "y": 312.6,
+      "ancho": 60.3,
+      "alto": 36.0
+    },
+    "asset": {
+      "x": 89.6,
+      "y": 18.0,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "escena": {
+      "x": 199.2,
+      "y": 80.3,
+      "ancho": 54.0,
+      "alto": 36.0
+    },
+    "orden_captura": {
+      "x": 186.4,
+      "y": 403.7,
+      "ancho": 82.8,
+      "alto": 36.0
+    }
+  },
+  "relaciones": [
+    [
+      "analista",
+      "mision"
+    ],
+    [
+      "asset",
+      "escena"
+    ],
+    [
+      "concepto",
+      "pregunta"
+    ],
+    [
+      "escena",
+      "pregunta"
+    ],
+    [
+      "familia",
+      "ransomware"
+    ],
+    [
+      "lenguaje",
+      "ransomware"
+    ],
+    [
+      "mision",
+      "orden_captura"
+    ],
+    [
+      "mision",
+      "proteccion"
+    ],
+    [
+      "mision",
+      "ransomware"
+    ],
+    [
+      "mision",
+      "viaje"
+    ],
+    [
+      "moneda_rescate",
+      "ransomware"
+    ],
+    [
+      "opcion",
+      "pregunta"
+    ],
+    [
+      "opcion",
+      "respuesta"
+    ],
+    [
+      "orden_captura",
+      "ransomware"
+    ],
+    [
+      "pista",
+      "viaje"
+    ],
+    [
+      "ransomware",
+      "vector_entrada"
+    ],
+    [
+      "respuesta",
+      "viaje"
+    ]
+  ]
+}

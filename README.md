@@ -4,8 +4,9 @@ Código del juego que acompaña al libro **¿Dónde en mi PC coloco mis datos?**
 cuarto de la serie de Luis Alfonso Salazar Vaca: almacenamiento de datos
 acorde al análisis funcional del proyecto, para programadores principiantes.
 
-> **En construcción.** El juego ya arranca: abre su base de datos y enseña
-> sus tablas. La partida se escribe a la par que el libro.
+> **Se puede jugar.** Una misión completa: persecución por el mapa, retos,
+> rasgos, orden de captura y finales (capítulo 15). Los retos y las imágenes
+> son provisionales. Lo que falta se escribe a la par que el libro.
 
 ## El juego
 
