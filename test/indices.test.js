@@ -35,7 +35,8 @@ test("el DDL generado lleva los índices del modelo, y analizado los devuelve", 
   for (const t of tablas)
     assert.deepEqual(t.indices ?? [], modelo[t.nombre].indices ?? [], t.nombre);
   const conIndices = tablas.filter(t => t.indices).map(t => t.nombre).sort();
-  assert.deepEqual(conIndices, ["proteccion", "viaje"]);
+  // Capítulo 12: proteccion y viaje; capítulo 15: pista (las pistas de cada viaje).
+  assert.deepEqual(conIndices, ["pista", "proteccion", "viaje"]);
 });
 
 test("CREATE INDEX y CREATE UNIQUE INDEX, simple y compuesto", () => {
@@ -135,7 +136,8 @@ async function dosMisiones() {
   await guardar("mision", { analista_id: 1, ransomware_id: 1 });
   const proteger = (mision_id, numero, destino) => protegerTabla(db,
     { viaje: tabla("viaje"), proteccion: tabla("proteccion") },
-    { mision_id, numero, tabla_origen: "analista", tabla_destino: destino, acertado: true },
+    { mision_id, numero, tabla_origen: "analista", tabla_destino: destino,
+      tabla_virus: destino, acertado: true },
     { modelo, reloj });
   return { db, guardar, proteger };
 }

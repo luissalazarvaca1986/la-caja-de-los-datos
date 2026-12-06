@@ -93,7 +93,7 @@ test("contraejemplo: la misión huérfana y la tabla «ransomwar»", async () =>
   const { db, guardar, poner } = await baseConCatalogo();
   await partidaSana(guardar);
   await poner("mision", { id: 5, analista_id: 99, ransomware_id: 1, inicio: "2026-12-04 09:00:00",
-                          fin: null, viajes_usados: 0, resultado: null });
+                          fin: null, viajes_usados: 0, tabla_virus: null, resultado: null });
   await poner("proteccion", { id: 6, mision_id: 1, tabla: "ransomwar", protegida_en: "2026-12-04 10:00:00" });
   assert.deepEqual(await problemas(db), [
     "mision#5: mision.analista_id = 99: no existe en «analista»",
@@ -118,7 +118,7 @@ test("contraejemplo: una misión guardada sin su DEFAULT", async () => {
   const { db, guardar, poner } = await baseConCatalogo();
   await partidaSana(guardar);
   await poner("mision", { id: 7, analista_id: 1, ransomware_id: 1, inicio: "2026-12-04 09:00:00",
-                          fin: null, resultado: null });           // falta viajes_usados
+                          fin: null, tabla_virus: null, resultado: null });   // falta viajes_usados
   assert.deepEqual(await problemas(db),
     ["mision#7: mision.viajes_usados no está como la guardaría el juego"]);
   db.close();

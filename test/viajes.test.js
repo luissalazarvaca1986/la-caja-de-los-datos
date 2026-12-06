@@ -31,7 +31,7 @@ async function misionEnCurso() {
   await guardar("analista", { alias: "Ana", fecha_alta: "2026-12-04" });
   await guardar("mision", { analista_id: 1, ransomware_id: 1 });
   const viaje = (numero, destino) => ({ mision_id: 1, numero, tabla_origen: "analista",
-                                        tabla_destino: destino, acertado: true });
+                                        tabla_destino: destino, tabla_virus: destino, acertado: true });
   return { db, tabla, guardar, viaje };
 }
 

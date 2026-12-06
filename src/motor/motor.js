@@ -14,6 +14,9 @@
 import { crearTablas, CATALOGO } from "../almacen/crear-tablas.js";
 import { leerCatalogo, auditarBase } from "../almacen/catalogo.js";
 import { sincronizarBanco, imagenesDeTablas } from "../almacen/banco.js";
+import { cargarSospechosos, sincronizarRetos } from "../almacen/contenido.js";
+import { EXPEDIENTE, nuevaMision, viajar, anotar, emitirOrden, estadoDeMision,
+         misionEnCurso } from "../partida/mision.js";
 
 export const NOMBRE_BASE = "la-caja-de-los-datos";
 
@@ -32,6 +35,16 @@ async function abrirBase(fabrica, nombre, cargar) {
     await crearTablas(fabrica, nombre, ddl, [], { modelo });
     db = await esperar(fabrica.open(nombre));
   }
+  // El expediente de las partidas (capítulo 15) es un almacén más, fuera de
+  // las tablas del modelo. Una base creada antes no lo tiene: se añade con
+  // una actualización de versión, la única manera de crear un almacén.
+  if (!db.objectStoreNames.contains(EXPEDIENTE)) {
+    const version = db.version;
+    db.close();
+    const p = fabrica.open(nombre, version + 1);
+    p.onupgradeneeded = () => p.result.createObjectStore(EXPEDIENTE, { keyPath: "mision_id" });
+    db = await esperar(p);
+  }
   // Si otra pestaña necesita cambiar la versión de la base, esta conexión se
   // cierra para no bloquearla (IndexedDB, §2.1.1 y §2.7.3).
   db.onversionchange = () => db.close();
@@ -43,18 +56,32 @@ async function abrirBase(fabrica, nombre, cargar) {
 // servidor; en las pruebas, los lee del disco. «cargarBanco», si se da,
 // devuelve las filas del banco de arte (datos/assets.json): se pide en cada
 // arranque, porque el banco crece sin tocar el juego (capítulo 14).
-export function crearMotor(fabrica, { cargar, cargarBanco, nombre = NOMBRE_BASE }) {
+// «cargarContenido», si se da, devuelve { sospechosos, retos } para la
+// partida (capítulo 15). «azar» y «reloj» se pueden fijar en las pruebas.
+export function crearMotor(fabrica, { cargar, cargarBanco, cargarContenido, nombre = NOMBRE_BASE,
+                                      azar = Math.random, reloj = () => new Date() }) {
   let db = null;
+  let catalogo = null;
+  const abierta = async () => {
+    db ??= await abrirBase(fabrica, nombre, cargar);
+    catalogo ??= await leerCatalogo(db);
+    return db;
+  };
+  const opciones = () => ({ azar, reloj: reloj() });
   return {
     // Primera petición de la vista: qué tablas tiene la base, con qué imagen,
     // y si cumple su modelo. Todo sale de la base: el catálogo y «asset».
     async arrancar() {
-      db ??= await abrirBase(fabrica, nombre, cargar);
-      const catalogo = await leerCatalogo(db);
+      await abierta();
       let banco = { nuevas: 0, rechazadas: [] };
       if (cargarBanco) {
         try { banco = await sincronizarBanco(db, catalogo, await cargarBanco()); }
         catch (e) { banco.rechazadas.push({ ruta: "datos/assets.json", motivo: e.message }); }
+      }
+      if (cargarContenido) {
+        const { sospechosos, retos } = await cargarContenido();
+        await cargarSospechosos(db, catalogo, sospechosos);
+        await sincronizarRetos(db, catalogo, retos);
       }
       const imagenes = await imagenesDeTablas(db, Object.keys(catalogo));
       const problemas = await auditarBase(db);
@@ -67,7 +94,34 @@ export function crearMotor(fabrica, { cargar, cargarBanco, nombre = NOMBRE_BASE 
         })),
         banco,
         problemas: problemas.length,
+        enCurso: await misionEnCurso(db),
       };
+    },
+
+    // La partida (capítulo 15). Cada una devuelve el estado de la misión tal
+    // como lo ve la vista: datos planos, sin el virus ni las respuestas.
+    async nuevaMision() {
+      await abierta();
+      return estadoDeMision(db, await nuevaMision(db, catalogo, opciones()));
+    },
+    async verMision(id) {
+      await abierta();
+      return estadoDeMision(db, id);
+    },
+    async viajar(id, destino, opcionId) {
+      await abierta();
+      const viaje = await viajar(db, catalogo, id, destino, opcionId, opciones());
+      return { viaje, estado: await estadoDeMision(db, id) };
+    },
+    async anotar(id, rasgo, valor) {
+      await abierta();
+      await anotar(db, id, rasgo, valor);
+      return estadoDeMision(db, id);
+    },
+    async emitirOrden(id, ransomwareId) {
+      await abierta();
+      await emitirOrden(db, catalogo, id, ransomwareId, opciones());
+      return estadoDeMision(db, id);
     },
   };
 }

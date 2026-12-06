@@ -52,6 +52,7 @@ CREATE TABLE mision (
   inicio TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   fin TIMESTAMP,
   viajes_usados SMALLINT NOT NULL DEFAULT 0,
+  tabla_virus VARCHAR(30),
   resultado VARCHAR(12)
 );
 
@@ -62,6 +63,7 @@ CREATE TABLE viaje (
   numero SMALLINT NOT NULL,
   tabla_origen VARCHAR(30) NOT NULL,
   tabla_destino VARCHAR(30) NOT NULL,
+  tabla_virus VARCHAR(30) NOT NULL,
   acertado BOOLEAN NOT NULL
 );
 CREATE INDEX viaje_mision ON viaje (mision_id);
@@ -82,6 +84,7 @@ CREATE TABLE pista (
   tipo VARCHAR(5) NOT NULL,
   texto VARCHAR(200) NOT NULL
 );
+CREATE INDEX pista_viaje ON pista (viaje_id);
 
 -- Conceptos del libro sobre los que tratan los retos.
 CREATE TABLE concepto (

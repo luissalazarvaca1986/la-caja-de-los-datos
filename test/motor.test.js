@@ -66,7 +66,7 @@ test("lo que ve la vista sale de la base, no del archivo", async () => {
 test("la vista recibe datos planos: ni conexiones ni almacenes", async () => {
   const datos = await crearMotor(new IDBFactory(), { cargar: contador().cargar }).arrancar();
   assert.deepEqual(JSON.parse(JSON.stringify(datos)), datos);
-  assert.deepEqual(Object.keys(datos).sort(), ["banco", "problemas", "tablas"]);
+  assert.deepEqual(Object.keys(datos).sort(), ["banco", "enCurso", "problemas", "tablas"]);
 });
 
 test("al arrancar, una base que no cumple su modelo se nota", async () => {

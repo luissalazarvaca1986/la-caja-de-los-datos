@@ -151,9 +151,13 @@ test("la clave primaria repetida se sigue rechazando", async () => {
 
 // --- Nombres de tabla: referencias que ningún REFERENCES vigila -------------
 
-test("el modelo marca las tres columnas que nombran tablas", () => {
-  assert.deepEqual(modelo.viaje.nombranTablas, ["tabla_origen", "tabla_destino"]);
+test("el modelo marca las columnas que nombran tablas", () => {
+  // Capítulo 6: viaje y proteccion; capítulo 14: asset; capítulo 15: dónde
+  // está el virus, en mision y en cada viaje.
+  assert.deepEqual(modelo.viaje.nombranTablas, ["tabla_origen", "tabla_destino", "tabla_virus"]);
   assert.deepEqual(modelo.proteccion.nombranTablas, ["tabla"]);
+  assert.deepEqual(modelo.asset.nombranTablas, ["tabla"]);
+  assert.deepEqual(modelo.mision.nombranTablas, ["tabla_virus"]);
   for (const t of Object.values(modelo))
     for (const c of t.nombranTablas ?? [])
       assert.ok(t.campos.some(campo => campo.nombre === c), `${t.nombre}.${c}`);
@@ -176,7 +180,8 @@ test("por el camino del juego, un nombre de tabla tiene que estar en el modelo",
   await assert.rejects(guardar("proteccion", proteccion("ransomwar")),
     /proteccion\.tabla = «ransomwar»: el modelo no tiene esa tabla/);
   await guardar("proteccion", proteccion("ransomware"));
-  const viaje = { mision_id: 1, numero: 1, tabla_origen: "analista", tabla_destino: "ransomwar", acertado: false };
+  const viaje = { mision_id: 1, numero: 1, tabla_origen: "analista", tabla_destino: "ransomwar",
+                  tabla_virus: "familia", acertado: false };
   await assert.rejects(guardar("viaje", viaje), /viaje\.tabla_destino = «ransomwar»/);
   await guardar("viaje", { ...viaje, tabla_destino: "ransomware" });
   db.close();

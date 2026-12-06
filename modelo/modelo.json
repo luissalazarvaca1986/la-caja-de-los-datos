@@ -58,6 +58,10 @@
         "omision": "0"
       },
       {
+        "nombre": "tabla_virus",
+        "tipo": "VARCHAR(30)"
+      },
+      {
         "nombre": "resultado",
         "tipo": "VARCHAR(12)"
       }
@@ -73,6 +77,9 @@
         "tabla": "ransomware",
         "campoDestino": "id"
       }
+    ],
+    "nombranTablas": [
+      "tabla_virus"
     ]
   },
   "viaje": {
@@ -80,7 +87,8 @@
     "descripcion": "Cada viaje del analista por el diagrama.",
     "nombranTablas": [
       "tabla_origen",
-      "tabla_destino"
+      "tabla_destino",
+      "tabla_virus"
     ],
     "campos": [
       {
@@ -105,6 +113,11 @@
       },
       {
         "nombre": "tabla_destino",
+        "tipo": "VARCHAR(30)",
+        "obligatorio": true
+      },
+      {
+        "nombre": "tabla_virus",
         "tipo": "VARCHAR(30)",
         "obligatorio": true
       },
@@ -206,6 +219,14 @@
         "campo": "viaje_id",
         "tabla": "viaje",
         "campoDestino": "id"
+      }
+    ],
+    "indices": [
+      {
+        "nombre": "pista_viaje",
+        "campos": [
+          "viaje_id"
+        ]
       }
     ]
   },

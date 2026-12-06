@@ -127,6 +127,7 @@ test("una misión nueva toma sus valores por omisión y deja en NULL lo que no s
     inicio: "2026-12-04 09:05:07",   // DEFAULT CURRENT_TIMESTAMP
     fin: null,                       // la misión no ha terminado
     viajes_usados: 0,                // DEFAULT 0
+    tabla_virus: null,               // el virus todavía no ha saltado (capítulo 15)
     resultado: null,                 // todavía no hay resultado
   });
 });

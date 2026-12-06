@@ -35,7 +35,8 @@ async function misionEnCurso() {
   await guardar("analista", { alias: "Ana", fecha_alta: "2026-12-04" });
   await guardar("mision", { analista_id: 1, ransomware_id: 1 });
   const viaje = (numero, destino, acertado = true) =>
-    ({ mision_id: 1, numero, tabla_origen: "analista", tabla_destino: destino, acertado });
+    ({ mision_id: 1, numero, tabla_origen: "analista", tabla_destino: destino,
+     tabla_virus: destino, acertado });
   const proteger = (v) => protegerTabla(db, { viaje: tabla("viaje"), proteccion: tabla("proteccion") },
                                         v, { modelo, reloj });
   const contar = (almacen) => new Promise((ok) => {
