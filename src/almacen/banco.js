@@ -42,7 +42,8 @@ export async function sincronizarBanco(db, catalogo, filas) {
 // si una función busca por una columna, va por su índice). Devuelve
 // { tabla: { ruta, ancho, alto } }, solo con las tablas que tienen imagen.
 export async function imagenesDeTablas(db, nombres) {
-  const indice = db.transaction("asset", "readonly").objectStore("asset").index("tabla");
+  const indice = db.transaction("asset", "readonly")
+    .objectStore("asset").index("tabla");
   const filas = await Promise.all(nombres.map(n => pedir(indice.get(n))));
   const imagenes = {};
   filas.forEach((f, i) => {
