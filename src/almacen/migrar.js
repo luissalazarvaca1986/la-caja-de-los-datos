@@ -150,7 +150,21 @@ export async function migrarBase(fabrica, nombre, { ddl, modelo, version, propio
       };
     }
 
-    // El catálogo, entero, con su versión nueva.
+    // El catálogo, entero, con su versión nueva. Antes se compara con el
+    // viejo: en IndexedDB no hay columnas, así que una columna nueva solo se
+    // nota aquí y en las filas.
+    catalogo.getAll().onsuccess = (e) => {
+      const viejo = new Map(e.target.result.filter(d => d.nombre !== VERSION).map(d => [d.nombre, d]));
+      for (const t of tablas) {
+        const antes = new Map((viejo.get(t.nombre)?.campos ?? []).map(c => [c.nombre, JSON.stringify(c)]));
+        if (!viejo.has(t.nombre)) continue;
+        for (const c of modelo[t.nombre].campos)
+          if (!antes.has(c.nombre)) cambios.push(`columna nueva: ${t.nombre}.${c.nombre}`);
+          else if (antes.get(c.nombre) !== JSON.stringify(c)) cambios.push(`columna cambiada: ${t.nombre}.${c.nombre}`);
+        for (const n of antes.keys())
+          if (!modelo[t.nombre].campos.some(c => c.nombre === n)) cambios.push(`columna quitada: ${t.nombre}.${n}`);
+      }
+    };
     catalogo.clear();
     for (const t of tablas) catalogo.put(modelo[t.nombre]);
     catalogo.put({ nombre: VERSION, version });

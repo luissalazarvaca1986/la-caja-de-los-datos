@@ -116,7 +116,8 @@ test("una base del capítulo 12 se pone al día al arrancar, y se puede jugar", 
   assert.deepEqual(d.migracion.de, 0);
   assert.deepEqual(d.migracion.a, version);
   for (const cambio of ["índice nuevo: pista.pista_viaje", "índice nuevo: asset.tabla",
-                        "almacén nuevo: @expediente"])
+                        "almacén nuevo: @expediente", "columna nueva: viaje.tabla_virus",
+                        "columna nueva: asset.tabla"])
     assert.ok(d.migracion.cambios.includes(cambio), cambio);
   assert.equal(d.problemas, 0, JSON.stringify(d.detalles));
 
