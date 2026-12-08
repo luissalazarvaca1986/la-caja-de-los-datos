@@ -61,8 +61,9 @@ async function abrirBase(fabrica, nombre, cargar, cargarVersion) {
   } else if (version !== undefined && await leerVersion(db) < version) {
     db.close();
     const { ddl, modelo } = await cargar();
+    const propios = { [EXPEDIENTE]: { keyPath: "mision_id" } };
     migracion = await migrarBase(fabrica, nombre,
-      { ddl, modelo, version, propios: { [EXPEDIENTE]: { keyPath: "mision_id" } } });
+                                 { ddl, modelo, version, propios });
     db = await esperar(fabrica.open(nombre));
   }
   // El expediente de las partidas (capítulo 15) es un almacén más, fuera de

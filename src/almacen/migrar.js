@@ -131,10 +131,11 @@ export async function migrarBase(fabrica, nombre, { ddl, modelo, version, propio
         let cambiada = false;
         for (const campo of t.campos) {
           if (fila[campo.nombre] !== undefined) continue;
-          const valor = campo.omision !== undefined ? evaluarOmision(campo.omision, reloj) : null;
+          const valor = campo.omision !== undefined
+            ? evaluarOmision(campo.omision, reloj) : null;
           if (valor === null && (campo.obligatorio || campo.pk))
-            return rechazar(`${t.nombre}.${campo.nombre} es nueva, NOT NULL y sin DEFAULT, `
-              + `y la tabla tiene filas: no hay valor que ponerles`);
+            return rechazar(`${t.nombre}.${campo.nombre} es nueva, NOT NULL y `
+              + `sin DEFAULT, y la tabla tiene filas: no hay valor que ponerles`);
           fila[campo.nombre] = valor;
           cambiada = true;
         }

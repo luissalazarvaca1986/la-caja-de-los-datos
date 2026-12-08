@@ -154,7 +154,9 @@ export async function contenidoDeLaBase(db) {
 
 // Sustituye las partidas de la base por las del archivo. O todo, o nada.
 export async function importarPartidas(db, catalogo, datos, { version }) {
-  const { filas, expedientes } = prepararImportacion(datos, catalogo, version, await contenidoDeLaBase(db));
+  const base = await contenidoDeLaBase(db);
+  const { filas, expedientes } =
+    prepararImportacion(datos, catalogo, version, base);
   const almacenes = [...TABLAS_PARTIDA, EXPEDIENTE];
   return new Promise((resolver, rechazar) => {
     const tx = db.transaction(almacenes, "readwrite");
@@ -166,7 +168,8 @@ export async function importarPartidas(db, catalogo, datos, { version }) {
     for (const t of TABLAS_PARTIDA)
       for (const f of filas[t]) tx.objectStore(t).add(f);
     for (const e of expedientes) tx.objectStore(EXPEDIENTE).add(e);
-    tx.oncomplete = () => resolver(Object.fromEntries(
-      [...TABLAS_PARTIDA.map(t => [t, filas[t].length]), ["expedientes", expedientes.length]]));
+    tx.oncomplete = () => resolver(Object.fromEntries([
+      ...TABLAS_PARTIDA.map(t => [t, filas[t].length]),
+      ["expedientes", expedientes.length]]));
   });
 }
