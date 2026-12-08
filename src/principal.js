@@ -1,4 +1,4 @@
-// El punto de entrada: une el motor con las vistas. Capítulos 13 a 15.
+// El punto de entrada: une el motor con las vistas. Capítulos 13 a 16.
 //
 // Se carga como módulo (<script type="module">) y por eso el juego tiene que
 // servirse por http: abierto con doble clic desde el disco, Chromium bloquea
@@ -24,6 +24,11 @@ async function cargar() {
   return { ddl, modelo };
 }
 
+// En cada arranque: la versión del modelo, para saber si hay que poner la
+// base al día (capítulo 16). Es un archivo pequeño; el modelo entero solo se
+// pide si hace falta.
+const cargarVersion = () => pedir("../modelo/version.json", "json");
+
 // En cada arranque: el banco de arte crece sin tocar el juego (capítulo 14).
 const cargarBanco = () => pedir("../datos/assets.json", "json");
 
@@ -42,7 +47,8 @@ const azar = semilla === null ? Math.random : conSemilla(Number(semilla));
 const pausa = parametros.has("rapido") ? 0 : 300;
 
 const raiz = document.querySelector("main");
-const motor = crearMotor(indexedDB, { cargar, cargarBanco, cargarContenido, azar });
+const motor = crearMotor(indexedDB, { cargar, cargarVersion, cargarBanco, cargarContenido, azar,
+                                      almacenamiento: navigator.storage });
 let posiciones = null, imagenes = {}, actual = null;
 
 const fallo = (error) => pintarError(raiz, error);
@@ -58,11 +64,41 @@ const acciones = {
   alEmitir: (id) => motor.emitirOrden(actual, id).then(e => mostrar(e), fallo),
 };
 
-motor.arrancar().then(async (datos) => {
+// Exportar: el objeto del motor, escrito como JSON en un archivo que el
+// navegador descarga (File API: un Blob y su URL; HTML: el atributo download).
+async function exportar() {
+  const copia = await motor.exportar();
+  const blob = new Blob([JSON.stringify(copia, null, 2)], { type: "application/json" });
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(blob);
+  enlace.download = `partidas-${copia.exportado.slice(0, 10)}.json`;
+  enlace.click();
+  URL.revokeObjectURL(enlace.href);
+}
+
+// Importar sustituye las partidas de este navegador: se pregunta antes.
+async function importar(archivo) {
+  if (!confirm("Importar sustituye las partidas de este navegador por las del archivo. ¿Seguir?")) return;
+  let aviso;
+  try {
+    const r = await motor.importar(JSON.parse(await archivo.text()));
+    aviso = `Importadas ${r.cuenta.mision} misiones y ${r.cuenta.viaje} viajes.`;
+  } catch (e) {
+    aviso = `No se importó nada: ${e.message}`;
+  }
+  await inicio(aviso);
+}
+
+async function inicio(aviso = null) {
+  const datos = await motor.arrancar();
   imagenes = Object.fromEntries(datos.tablas.filter(t => t.imagen).map(t => [t.nombre, t.imagen]));
-  posiciones = await pedir("../modelo/mapa.json", "json");
+  posiciones ??= await pedir("../modelo/mapa.json", "json");
   pintarInicio(raiz, datos, {
     alNueva: acciones.alNueva,
     alContinuar: (id) => motor.verMision(id).then(e => mostrar(e), fallo),
-  });
-}, fallo);
+    alExportar: () => exportar().catch(fallo),
+    alImportar: (archivo) => importar(archivo).catch(fallo),
+  }, aviso);
+}
+
+inicio().catch(fallo);

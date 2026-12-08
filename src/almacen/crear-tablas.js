@@ -21,14 +21,42 @@ import { ErrorSQL } from "../sql/lexico.js";
 // bajo: ningún CREATE TABLE del juego puede crear uno que choque con él.
 export const CATALOGO = "@catalogo";
 
+// En el catálogo, un documento más que no es una tabla: la versión del modelo
+// con que se creó o se puso al día la base (capítulo 16). Empieza por «@»
+// por la misma razón: ninguna tabla puede llamarse así.
+export const VERSION = "@modelo";
+
 const esperar = (peticion) => new Promise((resolver, rechazar) => {
   peticion.onsuccess = () => resolver(peticion.result);
   peticion.onerror = () => rechazar(peticion.error);
 });
 
-function crearIndice(almacen, indice) {
+export function crearIndice(almacen, indice) {
   const ruta = indice.campos.length === 1 ? indice.campos[0] : indice.campos;
   almacen.createIndex(indice.nombre, ruta, { unique: !!indice.unico });
+}
+
+// Los índices que la definición de una tabla le pide a su almacén: uno único
+// por cada columna UNIQUE (con el nombre de la columna) y los de CREATE INDEX.
+export function indicesDe(t) {
+  return [
+    ...t.campos.filter(c => c.unico).map(c => ({ nombre: c.nombre, campos: [c.nombre], unico: true })),
+    ...(t.indices ?? []),
+  ];
+}
+
+// Crea el almacén de una tabla, con su clave y sus índices. Solo dentro de una
+// actualización de versión.
+export function crearAlmacen(db, t) {
+  // Clave primaria entera: el generador de claves de IndexedDB pone la que
+  // no venga (empieza en 1, es de cada almacén y nunca baja). Capítulo 6.
+  const pk = t.campos.find(c => c.pk);
+  const almacen = db.createObjectStore(t.nombre, {
+    keyPath: pk.nombre,
+    autoIncrement: pk.tipo === "INTEGER" || pk.tipo === "SMALLINT",
+  });
+  for (const i of indicesDe(t)) crearIndice(almacen, i);
+  return almacen;
 }
 
 // Comprueba lo que se puede comprobar antes de tocar la base: que no se crea
@@ -54,8 +82,10 @@ export function comprobarReferencias(tablas, existentes = []) {
 // implementación en memoria. Si se le da el modelo, guarda además en el
 // almacén del catálogo un documento por tabla creada, copiado del modelo, en
 // la misma transacción que crea los almacenes (capítulo 9).
+// Con «versionModelo», guarda además en el catálogo la versión del modelo
+// (capítulo 16).
 export async function crearTablas(fabrica, nombreBase, ddl,
-                                  existentes = [], { modelo } = {}) {
+                                  existentes = [], { modelo, versionModelo } = {}) {
   const { tablas, indices } = analizarDDL(ddl);
   comprobarReferencias(tablas, existentes);
   // Cada índice va con su tabla: una del mismo texto o una que ya existe.
@@ -87,16 +117,7 @@ export async function crearTablas(fabrica, nombreBase, ddl,
     for (const t of tablas) {
       if (db.objectStoreNames.contains(t.nombre))
         throw new ErrorSQL(`La tabla «${t.nombre}» ya existe`);
-      // Clave primaria entera: el generador de claves de IndexedDB pone la que
-      // no venga (empieza en 1, es de cada almacén y nunca baja). Capítulo 6.
-      const pk = t.campos.find(c => c.pk);
-      const almacen = db.createObjectStore(t.nombre, {
-        keyPath: pk.nombre,
-        autoIncrement: pk.tipo === "INTEGER" || pk.tipo === "SMALLINT",
-      });
-      for (const c of t.campos.filter(c => c.unico))
-        almacen.createIndex(c.nombre, c.nombre, { unique: true });
-      for (const i of t.indices ?? []) crearIndice(almacen, i);
+      crearAlmacen(db, t);
     }
     // Un índice nuevo sobre un almacén con datos se rellena con lo que ya
     // hay; si un índice único encuentra dos iguales, la actualización
@@ -110,6 +131,7 @@ export async function crearTablas(fabrica, nombreBase, ddl,
       for (const t of tablas) catalogo.put(modelo[t.nombre]);
       for (const i of sobreExistentes)
         if (Object.hasOwn(modelo, i.tabla)) catalogo.put(modelo[i.tabla]);
+      if (versionModelo !== undefined) catalogo.put({ nombre: VERSION, version: versionModelo });
     }
   };
   const db = await esperar(peticion);

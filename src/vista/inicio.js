@@ -11,7 +11,15 @@ function elemento(etiqueta, texto, atributos = {}) {
   return e;
 }
 
-export function pintarInicio(raiz, { tablas, banco, problemas, enCurso }, acciones = {}) {
+// Lo que el navegador ha dicho de la base (capítulo 16): si la puede borrar.
+const PERSISTENCIA = {
+  true: "Tu navegador ha marcado la base del juego como persistente: no la borrará sin preguntarte.",
+  false: "Tu navegador puede borrar la base del juego si le falta espacio. Exporta una copia de tus partidas.",
+  null: "Tu navegador no dice si puede borrar la base del juego. Exporta una copia de tus partidas.",
+};
+
+export function pintarInicio(raiz, { tablas, banco, problemas, detalles = [], migracion = null,
+                                     persistente = null, enCurso }, acciones = {}, aviso = null) {
   raiz.replaceChildren(
     elemento("h1", "¿Dónde en mi PC coloco mis datos?"),
     elemento("p", "Eres analista del SOC. Un ransomware se mueve por la base de "
@@ -23,6 +31,16 @@ export function pintarInicio(raiz, { tablas, banco, problemas, enCurso }, accion
       : `La base tiene ${problemas} problemas: no cumple su modelo.`,
       { "data-problemas": String(problemas) }),
   );
+  if (detalles.length) {
+    const ul = elemento("ul", undefined, { "data-detalles": "" });
+    for (const d of detalles) ul.append(elemento("li", `${d.tabla} ${d.clave}: ${d.problema}`));
+    raiz.append(ul);
+  }
+  if (migracion)
+    raiz.append(elemento("p", `La base se puso al día: del modelo ${migracion.de} al ${migracion.a}, `
+      + `con ${migracion.cambios.length} cambios.`, { "data-migracion": String(migracion.a) }));
+  raiz.append(elemento("p", PERSISTENCIA[persistente], { "data-persistente": String(persistente) }));
+  if (aviso) raiz.append(elemento("p", aviso, { "data-aviso": "" }));
   const lista = elemento("ul", undefined, {
     "data-tablas": String(tablas.length),
     "data-banco-nuevas": String(banco.nuevas),
@@ -52,7 +70,22 @@ export function pintarInicio(raiz, { tablas, banco, problemas, enCurso }, accion
     seguir.addEventListener("click", () => acciones.alContinuar(enCurso));
     botones.append(" ", seguir);
   }
-  raiz.append(botones, lista);
+  // Las copias (capítulo 16): sacar las partidas a un archivo, o restaurarlas.
+  const copias = elemento("p");
+  if (acciones.alExportar) {
+    const exportar = elemento("button", "Exportar mis partidas", { "data-exportar": "" });
+    exportar.addEventListener("click", acciones.alExportar);
+    copias.append(exportar);
+  }
+  if (acciones.alImportar) {
+    const archivo = elemento("input", undefined, { type: "file", accept: "application/json,.json",
+                                                    "data-importar": "" });
+    archivo.addEventListener("change", () => archivo.files[0] && acciones.alImportar(archivo.files[0]));
+    const etiqueta = elemento("label", "Importar partidas de un archivo: ");
+    etiqueta.append(archivo);
+    copias.append(" ", etiqueta);
+  }
+  raiz.append(botones, copias, lista);
 }
 
 export function pintarError(raiz, error) {

@@ -55,6 +55,27 @@ La primera vez, el juego crea su base de datos en tu navegador a partir de
 `modelo/modelo.sql` y `modelo/modelo.json`. Desde entonces lee la base, no los
 archivos.
 
+## Tu partida
+
+La partida vive en la base de tu navegador (IndexedDB), y el navegador puede
+borrarla si le falta espacio. Al empezar tu primera misión el juego le pide que
+no lo haga (`navigator.storage.persist()`); cada navegador decide, y la pantalla
+de inicio dice qué contestó.
+
+- **Exportar mis partidas** descarga un archivo JSON con tus misiones.
+- **Importar partidas** lo restaura, en este navegador o en otro: sustituye las
+  partidas que hubiera, y si alguna fila del archivo no cumple el modelo, no
+  entra ninguna.
+
+**Si cambias el modelo** (`modelo/modelo.json`), sube el número de
+`modelo/version.json` y pon la huella nueva (una prueba te lo recuerda):
+
+```bash
+sha256sum modelo/modelo.json
+```
+
+Al abrir el juego, una base con una versión anterior se pone al día sola.
+
 ## Aviso
 
 Este juego es una implementación original con fines educativos. Se inspira en

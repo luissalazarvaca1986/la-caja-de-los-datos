@@ -6,7 +6,7 @@
 // usa para auditar la base entera: comprobar que lo guardado cumple el
 // modelo, aunque alguien lo haya guardado saltándose al juego.
 
-import { CATALOGO } from "./crear-tablas.js";
+import { CATALOGO, VERSION } from "./crear-tablas.js";
 import { prepararFila } from "./guardar.js";
 import { comprobarNombresDeTabla } from "./referencias.js";
 
@@ -16,11 +16,20 @@ const pedir = (peticion) => new Promise((resolver, rechazar) => {
 });
 
 // Devuelve el catálogo como un objeto { tabla: documento }, con la misma
-// forma que modelo.json.
+// forma que modelo.json. El documento de la versión no es una tabla: se deja
+// fuera (capítulo 16).
 export async function leerCatalogo(db) {
   const tx = db.transaction(CATALOGO, "readonly");
   const documentos = await pedir(tx.objectStore(CATALOGO).getAll());
-  return Object.fromEntries(documentos.map(d => [d.nombre, d]));
+  return Object.fromEntries(documentos.filter(d => d.nombre !== VERSION).map(d => [d.nombre, d]));
+}
+
+// La versión del modelo que dice el catálogo. Una base creada antes del
+// capítulo 16 no la tiene: es la versión 0.
+export async function leerVersion(db) {
+  const tx = db.transaction(CATALOGO, "readonly");
+  const doc = await pedir(tx.objectStore(CATALOGO).get(VERSION));
+  return doc?.version ?? 0;
 }
 
 // Recorre todas las tablas del catálogo y devuelve la lista de problemas:
