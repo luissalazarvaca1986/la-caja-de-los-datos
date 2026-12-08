@@ -48,7 +48,8 @@ function componer({ mision, viajes, pistas, respuestas, protecciones, orden }) {
 // Las lecturas de cada viaje se piden desde el onsuccess, sin await, para
 // que la transacción siga viva (capítulo 11).
 export function documentoDesdeTablas(db, id) {
-  const almacenes = ["mision", "viaje", "pista", "respuesta", "proteccion", "orden_captura"];
+  const almacenes = ["mision", "viaje", "pista", "respuesta", "proteccion",
+                     "orden_captura"];
   return new Promise((ok, mal) => {
     const tx = db.transaction(almacenes, "readonly");
     const s = (n) => tx.objectStore(n);
@@ -59,11 +60,13 @@ export function documentoDesdeTablas(db, id) {
       for (const v of d.viajes) {
         s("pista").index("pista_viaje").getAll(v.id)
           .onsuccess = (ev) => { d.pistas.set(v.id, ev.target.result); };
-        s("respuesta").index("respuesta_viaje").get(v.id)
-          .onsuccess = (ev) => { if (ev.target.result) d.respuestas.set(v.id, ev.target.result); };
+        s("respuesta").index("respuesta_viaje").get(v.id).onsuccess = (ev) => {
+          if (ev.target.result) d.respuestas.set(v.id, ev.target.result);
+        };
       }
     };
-    s("proteccion").index("proteccion_mision_tabla").getAll(IDBKeyRange.bound([id], [id, []]))
+    s("proteccion").index("proteccion_mision_tabla")
+      .getAll(IDBKeyRange.bound([id], [id, []]))
       .onsuccess = (e) => { d.protecciones = e.target.result; };
     s("orden_captura").index("mision_id").get(id)
       .onsuccess = (e) => { d.orden = e.target.result ?? null; };
@@ -104,10 +107,13 @@ export async function documentoDesdeSQL(db, id) {
   const viajes = new Map(), pistas = new Map(), respuestas = new Map();
   for (const f of filas) {
     if (f.v_id === null) continue;                    // misión sin viajes
-    viajes.set(f.v_id, { ...tomar(f, VIAJE), id: f.v_id, tabla_virus: f.v_tabla_virus });
+    viajes.set(f.v_id, { ...tomar(f, VIAJE), id: f.v_id,
+                         tabla_virus: f.v_tabla_virus });
     if (f.r_id !== null) respuestas.set(f.v_id, { ...tomar(f, RESPUESTA), id: f.r_id });
-    if (f.p_id !== null)
-      pistas.set(f.v_id, [...(pistas.get(f.v_id) ?? []), { ...tomar(f, PISTA), id: f.p_id }]);
+    if (f.p_id !== null) {
+      const pista = { ...tomar(f, PISTA), id: f.p_id };
+      pistas.set(f.v_id, [...(pistas.get(f.v_id) ?? []), pista]);
+    }
   }
   const [orden] = objetos(await ejecutarSQL(db, q.orden));
   return componer({
