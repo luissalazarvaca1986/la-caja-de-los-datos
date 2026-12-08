@@ -35,8 +35,9 @@ test("el DDL generado lleva los índices del modelo, y analizado los devuelve", 
   for (const t of tablas)
     assert.deepEqual(t.indices ?? [], modelo[t.nombre].indices ?? [], t.nombre);
   const conIndices = tablas.filter(t => t.indices).map(t => t.nombre).sort();
-  // Capítulo 12: proteccion y viaje; capítulo 15: pista (las pistas de cada viaje).
-  assert.deepEqual(conIndices, ["pista", "proteccion", "viaje"]);
+  // Capítulo 12: proteccion y viaje; capítulo 15: pista (las pistas de cada
+  // viaje); capítulo 17: respuesta (reconstruir la misión entera).
+  assert.deepEqual(conIndices, ["pista", "proteccion", "respuesta", "viaje"]);
 });
 
 test("CREATE INDEX y CREATE UNIQUE INDEX, simple y compuesto", () => {

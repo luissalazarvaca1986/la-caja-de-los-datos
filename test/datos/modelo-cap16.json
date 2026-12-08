@@ -1,0 +1,629 @@
+{
+  "analista": {
+    "nombre": "analista",
+    "descripcion": "Quien juega: el analista del SOC.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "alias",
+        "tipo": "VARCHAR(30)",
+        "obligatorio": true,
+        "unico": true
+      },
+      {
+        "nombre": "fecha_alta",
+        "tipo": "DATE",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": []
+  },
+  "mision": {
+    "nombre": "mision",
+    "descripcion": "Una partida: un caso con un ransomware sorteado.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "analista_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "ransomware_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "inicio",
+        "tipo": "TIMESTAMP",
+        "obligatorio": true,
+        "omision": "CURRENT_TIMESTAMP"
+      },
+      {
+        "nombre": "fin",
+        "tipo": "TIMESTAMP"
+      },
+      {
+        "nombre": "viajes_usados",
+        "tipo": "SMALLINT",
+        "obligatorio": true,
+        "omision": "0"
+      },
+      {
+        "nombre": "tabla_virus",
+        "tipo": "VARCHAR(30)"
+      },
+      {
+        "nombre": "resultado",
+        "tipo": "VARCHAR(12)"
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "analista_id",
+        "tabla": "analista",
+        "campoDestino": "id"
+      },
+      {
+        "campo": "ransomware_id",
+        "tabla": "ransomware",
+        "campoDestino": "id"
+      }
+    ],
+    "nombranTablas": [
+      "tabla_virus"
+    ]
+  },
+  "viaje": {
+    "nombre": "viaje",
+    "descripcion": "Cada viaje del analista por el diagrama.",
+    "nombranTablas": [
+      "tabla_origen",
+      "tabla_destino",
+      "tabla_virus"
+    ],
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "mision_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "numero",
+        "tipo": "SMALLINT",
+        "obligatorio": true
+      },
+      {
+        "nombre": "tabla_origen",
+        "tipo": "VARCHAR(30)",
+        "obligatorio": true
+      },
+      {
+        "nombre": "tabla_destino",
+        "tipo": "VARCHAR(30)",
+        "obligatorio": true
+      },
+      {
+        "nombre": "tabla_virus",
+        "tipo": "VARCHAR(30)",
+        "obligatorio": true
+      },
+      {
+        "nombre": "acertado",
+        "tipo": "BOOLEAN",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "mision_id",
+        "tabla": "mision",
+        "campoDestino": "id"
+      }
+    ],
+    "indices": [
+      {
+        "nombre": "viaje_mision",
+        "campos": [
+          "mision_id"
+        ]
+      }
+    ]
+  },
+  "proteccion": {
+    "nombre": "proteccion",
+    "descripcion": "Tablas protegidas en una misión.",
+    "nombranTablas": [
+      "tabla"
+    ],
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "mision_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "tabla",
+        "tipo": "VARCHAR(30)",
+        "obligatorio": true
+      },
+      {
+        "nombre": "protegida_en",
+        "tipo": "TIMESTAMP",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "mision_id",
+        "tabla": "mision",
+        "campoDestino": "id"
+      }
+    ],
+    "indices": [
+      {
+        "nombre": "proteccion_mision_tabla",
+        "campos": [
+          "mision_id",
+          "tabla"
+        ],
+        "unico": true
+      }
+    ]
+  },
+  "pista": {
+    "nombre": "pista",
+    "descripcion": "Pistas entregadas tras un acierto: de ruta o del virus.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "viaje_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "tipo",
+        "tipo": "VARCHAR(5)",
+        "obligatorio": true
+      },
+      {
+        "nombre": "texto",
+        "tipo": "VARCHAR(200)",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "viaje_id",
+        "tabla": "viaje",
+        "campoDestino": "id"
+      }
+    ],
+    "indices": [
+      {
+        "nombre": "pista_viaje",
+        "campos": [
+          "viaje_id"
+        ]
+      }
+    ]
+  },
+  "ransomware": {
+    "nombre": "ransomware",
+    "descripcion": "Los sospechosos: ransomware inventados con nombres de dioses griegos. Cinco rasgos exactos: familia, vector de entrada, lenguaje, moneda del rescate y extensión de cifrado.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "alias",
+        "tipo": "VARCHAR(40)",
+        "obligatorio": true,
+        "unico": true
+      },
+      {
+        "nombre": "descripcion",
+        "tipo": "TEXT",
+        "obligatorio": true
+      },
+      {
+        "nombre": "familia_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "vector_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "lenguaje_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "moneda_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "extension_cifrado",
+        "tipo": "VARCHAR(10)",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "familia_id",
+        "tabla": "familia",
+        "campoDestino": "id"
+      },
+      {
+        "campo": "vector_id",
+        "tabla": "vector_entrada",
+        "campoDestino": "id"
+      },
+      {
+        "campo": "lenguaje_id",
+        "tabla": "lenguaje",
+        "campoDestino": "id"
+      },
+      {
+        "campo": "moneda_id",
+        "tabla": "moneda_rescate",
+        "campoDestino": "id"
+      }
+    ]
+  },
+  "familia": {
+    "nombre": "familia",
+    "descripcion": "Familia a la que pertenece un ransomware.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "nombre",
+        "tipo": "VARCHAR(25)",
+        "obligatorio": true,
+        "unico": true
+      }
+    ],
+    "relaciones": []
+  },
+  "vector_entrada": {
+    "nombre": "vector_entrada",
+    "descripcion": "Cómo entra el ransomware en un sistema.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "nombre",
+        "tipo": "VARCHAR(35)",
+        "obligatorio": true,
+        "unico": true
+      }
+    ],
+    "relaciones": []
+  },
+  "lenguaje": {
+    "nombre": "lenguaje",
+    "descripcion": "Lenguaje en que está escrito el ransomware.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "nombre",
+        "tipo": "VARCHAR(20)",
+        "obligatorio": true,
+        "unico": true
+      }
+    ],
+    "relaciones": []
+  },
+  "moneda_rescate": {
+    "nombre": "moneda_rescate",
+    "descripcion": "Moneda en que pide el rescate.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "codigo",
+        "tipo": "CHAR(3)",
+        "obligatorio": true,
+        "unico": true
+      },
+      {
+        "nombre": "nombre",
+        "tipo": "VARCHAR(30)",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": []
+  },
+  "concepto": {
+    "nombre": "concepto",
+    "descripcion": "Conceptos del libro sobre los que tratan los retos.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "nombre",
+        "tipo": "VARCHAR(40)",
+        "obligatorio": true,
+        "unico": true
+      },
+      {
+        "nombre": "definicion",
+        "tipo": "TEXT",
+        "obligatorio": true
+      },
+      {
+        "nombre": "capitulo",
+        "tipo": "SMALLINT",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": []
+  },
+  "pregunta": {
+    "nombre": "pregunta",
+    "descripcion": "Los retos: escoge la sentencia, selecciona el concepto…",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "concepto_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "tipo",
+        "tipo": "VARCHAR(15)",
+        "obligatorio": true
+      },
+      {
+        "nombre": "enunciado",
+        "tipo": "VARCHAR(300)",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "concepto_id",
+        "tabla": "concepto",
+        "campoDestino": "id"
+      }
+    ]
+  },
+  "opcion": {
+    "nombre": "opcion",
+    "descripcion": "Las opciones de cada pregunta.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "pregunta_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "texto",
+        "tipo": "TEXT",
+        "obligatorio": true
+      },
+      {
+        "nombre": "correcta",
+        "tipo": "BOOLEAN",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "pregunta_id",
+        "tabla": "pregunta",
+        "campoDestino": "id"
+      }
+    ]
+  },
+  "respuesta": {
+    "nombre": "respuesta",
+    "descripcion": "Lo que respondió el analista en un viaje.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "viaje_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "opcion_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "respondida_en",
+        "tipo": "TIMESTAMP",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "viaje_id",
+        "tabla": "viaje",
+        "campoDestino": "id"
+      },
+      {
+        "campo": "opcion_id",
+        "tabla": "opcion",
+        "campoDestino": "id"
+      }
+    ]
+  },
+  "asset": {
+    "nombre": "asset",
+    "descripcion": "Las imágenes del banco de arte; si ilustra una tabla del mapa, cuál.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "ruta",
+        "tipo": "VARCHAR(120)",
+        "obligatorio": true,
+        "unico": true
+      },
+      {
+        "nombre": "tipo",
+        "tipo": "VARCHAR(10)",
+        "obligatorio": true
+      },
+      {
+        "nombre": "ancho",
+        "tipo": "SMALLINT",
+        "obligatorio": true
+      },
+      {
+        "nombre": "alto",
+        "tipo": "SMALLINT",
+        "obligatorio": true
+      },
+      {
+        "nombre": "tabla",
+        "tipo": "VARCHAR(30)",
+        "unico": true
+      }
+    ],
+    "relaciones": [],
+    "nombranTablas": [
+      "tabla"
+    ]
+  },
+  "escena": {
+    "nombre": "escena",
+    "descripcion": "Qué imágenes acompañan a cada pregunta.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "pregunta_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "asset_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "orden",
+        "tipo": "SMALLINT",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "pregunta_id",
+        "tabla": "pregunta",
+        "campoDestino": "id"
+      },
+      {
+        "campo": "asset_id",
+        "tabla": "asset",
+        "campoDestino": "id"
+      }
+    ]
+  },
+  "orden_captura": {
+    "nombre": "orden_captura",
+    "descripcion": "La orden emitida contra un sospechoso.",
+    "campos": [
+      {
+        "nombre": "id",
+        "tipo": "INTEGER",
+        "pk": true
+      },
+      {
+        "nombre": "mision_id",
+        "tipo": "INTEGER",
+        "obligatorio": true,
+        "unico": true
+      },
+      {
+        "nombre": "ransomware_id",
+        "tipo": "INTEGER",
+        "obligatorio": true
+      },
+      {
+        "nombre": "emitida_en",
+        "tipo": "TIMESTAMP",
+        "obligatorio": true
+      }
+    ],
+    "relaciones": [
+      {
+        "campo": "mision_id",
+        "tabla": "mision",
+        "campoDestino": "id"
+      },
+      {
+        "campo": "ransomware_id",
+        "tabla": "ransomware",
+        "campoDestino": "id"
+      }
+    ]
+  }
+}

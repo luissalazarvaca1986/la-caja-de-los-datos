@@ -117,6 +117,7 @@ CREATE TABLE respuesta (
   opcion_id INTEGER NOT NULL REFERENCES opcion (id),
   respondida_en TIMESTAMP NOT NULL
 );
+CREATE INDEX respuesta_viaje ON respuesta (viaje_id);
 
 -- Las imágenes del banco de arte; si ilustra una tabla del mapa, cuál.
 CREATE TABLE asset (

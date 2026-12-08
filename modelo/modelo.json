@@ -506,6 +506,14 @@
         "tabla": "opcion",
         "campoDestino": "id"
       }
+    ],
+    "indices": [
+      {
+        "nombre": "respuesta_viaje",
+        "campos": [
+          "viaje_id"
+        ]
+      }
     ]
   },
   "asset": {
