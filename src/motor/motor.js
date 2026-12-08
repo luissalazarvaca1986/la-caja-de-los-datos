@@ -15,6 +15,12 @@ import { crearTablas, CATALOGO } from "../almacen/crear-tablas.js";
 import { leerCatalogo, leerVersion, auditarBase } from "../almacen/catalogo.js";
 import { migrarBase } from "../almacen/migrar.js";
 import { exportarPartidas, importarPartidas } from "../almacen/copia.js";
+import { sincronizarBanco, imagenesDeTablas } from "../almacen/banco.js";
+import { cargarSospechosos, sincronizarRetos } from "../almacen/contenido.js";
+import { EXPEDIENTE, nuevaMision, viajar, anotar, emitirOrden, estadoDeMision,
+         misionEnCurso } from "../partida/mision.js";
+
+export const NOMBRE_BASE = "la-caja-de-los-datos";
 
 // El almacenamiento persistente (capítulo 16). «almacenamiento» es
 // navigator.storage en el navegador; null si no está, y entonces el juego no
@@ -26,12 +32,6 @@ async function pedirPersistencia(almacenamiento) {
   if (!almacenamiento?.persist) return null;
   return (await almacenamiento.persisted()) || almacenamiento.persist();
 }
-import { sincronizarBanco, imagenesDeTablas } from "../almacen/banco.js";
-import { cargarSospechosos, sincronizarRetos } from "../almacen/contenido.js";
-import { EXPEDIENTE, nuevaMision, viajar, anotar, emitirOrden, estadoDeMision,
-         misionEnCurso } from "../partida/mision.js";
-
-export const NOMBRE_BASE = "la-caja-de-los-datos";
 
 const contar = (db, almacen) => new Promise((ok, mal) => {
   const p = db.transaction(almacen).objectStore(almacen).count();
