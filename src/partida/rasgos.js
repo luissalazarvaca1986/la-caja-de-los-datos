@@ -5,7 +5,8 @@
 // uno. El juego controla el orden: los dos primeros forman una pareja que el
 // culpable comparte con otro sospechoso, de modo que hace falta el tercero.
 // Propuesta del equipo: los cinco se revelan distintos (cumple «al menos
-// tres distintos en cinco encuentros»).
+// tres distintos en los cuatro primeros encuentros», regla del autor del
+// 2026-12-09: el tercero llega en el tercer encuentro).
 
 import { elegir } from "./azar.js";
 import { ErrorPartida } from "./salto.js";
