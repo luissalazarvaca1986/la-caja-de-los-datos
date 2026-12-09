@@ -2,7 +2,7 @@
 //
 // Decisión del autor (2026-12-03): toda opción de todo reto se ejecuta en las
 // pruebas; la correcta tiene que dar lo esperado, y las incorrectas, no.
-// Los retos son un borrador pendiente de la revisión del autor.
+// Los retos los aprobó el autor el 2026-12-09, los ocho tal cual.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

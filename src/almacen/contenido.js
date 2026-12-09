@@ -7,8 +7,8 @@
 // repositorio al arrancar, por guardarFila, con todas sus comprobaciones:
 //   - los sospechosos y sus catálogos, si la base aún no los tiene (están
 //     aprobados por el autor y no cambian);
-//   - los retos, sincronizados: se añaden los que falten (los retos son un
-//     borrador que el autor revisará: decisión del 2026-12-06);
+//   - los retos, sincronizados: se añaden los que falten (los retos los
+//     aprobó el autor el 2026-12-09; si se añaden más, entran al arrancar);
 //   - un analista, si no hay ninguno: quien juega.
 
 import { guardarFila } from "./guardar.js";

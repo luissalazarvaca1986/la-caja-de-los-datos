@@ -1,5 +1,5 @@
 {
-  "_estado": "Borrador del equipo, 2026-12-04. PENDIENTE DE REVISIÓN DEL AUTOR antes de ir al juego (decisión del autor del 2026-12-04).",
+  "_estado": "Redactados por el equipo el 2026-12-04; revisados y aprobados por el autor, los ocho tal cual, el 2026-12-09.",
   "_formato": "Cada reto: concepto, pregunta (tipo «sentencia» o «concepto»), opciones con una sola correcta. Los de tipo sentencia llevan «comprobacion»: «preparar» (sentencias que se ejecutan antes, sobre la base con los sospechosos), «despues» (consulta que se lee tras la opción, si la opción no es un SELECT) y «esperado» (filas que da la opción correcta). test/retos.test.js ejecuta todas las opciones.",
   "retos": [
     {
