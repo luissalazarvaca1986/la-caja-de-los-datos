@@ -4,8 +4,8 @@
 //   - La vista le pide cosas al motor y recibe datos planos: objetos, listas,
 //     textos y números. Nunca una conexión, una transacción ni un almacén.
 //   - El motor responde con lo que hay en la base, no con lo que hay en los
-//     archivos: la base es la fuente de verdad de la partida (autor,
-//     2026-12-05). modelo.sql y modelo.json solo se leen para crearla, la
+//     archivos: la base es la fuente de verdad de la partida.
+//     modelo.sql y modelo.json solo se leen para crearla, la
 //     primera vez que se abre el juego en ese navegador, o para ponerla al
 //     día si el modelo tiene una versión más nueva (capítulo 16).
 //   - Si algo falla, el motor rechaza con un error que se puede enseñar.
