@@ -227,3 +227,28 @@ select { font: inherit; font-size: .9rem; color: var(--crt-texto); background: v
 .detalle-tabla td:nth-child(2) { color: #fff59d; white-space: nowrap; }
 .detalle-tabla td:nth-child(3) { opacity: .9; }
 .detalle-tabla tr.clave td:first-child { color: #ffd700; font-weight: bold; }
+
+/* La escena tras un viaje, junto al mapa. */
+.escenario { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; min-height: 10rem; cursor: pointer;
+             border: 2px dashed var(--crt-texto); }
+.escena-lienzo { position: relative; flex: 1; min-height: 6rem; overflow: hidden;
+                 display: flex; align-items: center; justify-content: center; gap: 3rem; }
+.escena-tabla { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .8rem; border-radius: 6px;
+                background: #e5e7eb; color: #111827; text-shadow: none; font-family: ui-monospace, monospace;
+                border: 2px solid #6b7280; transition: background .4s, border-color .4s; }
+.escena-tabla svg { color: inherit; }
+.escena-tabla.protegida { background: #bbf7d0; border-color: #15803d; color: #14532d; }
+.escena-tabla.cifrada { background: #fecaca; border-color: #b91c1c; color: #7f1d1d; }
+.actor { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -17px; line-height: 0; }
+.actor.virus { color: #ff6b6b; filter: drop-shadow(0 0 4px rgba(255, 80, 80, .8)); }
+.actor.cruza { left: 0; margin-left: 0; margin-top: -17px; }
+.escena-cifrado { display: flex; align-items: center; gap: 1rem; }
+.escena-estado { font-weight: bold; font-size: 1.2rem; letter-spacing: .1em; text-transform: uppercase; }
+.escena-estado.cifrada { color: #ff6b6b; text-shadow: 0 0 6px rgba(255, 80, 80, .7); }
+.escena-estado.protegida { color: #4ade80; text-shadow: 0 0 6px rgba(74, 222, 128, .7); }
+.grupo-soc { display: flex; align-items: center; gap: .2rem; color: #93c5fd; margin-top: -20px;
+             filter: drop-shadow(0 0 4px rgba(147, 197, 253, .8)); }
+.grupo-soc .orbita { color: #fff59d; line-height: 0; animation: orbita .9s linear infinite; }
+/* La lupa da vueltas junto al SOC sin girar sobre sí misma. */
+@keyframes orbita { from { transform: rotate(0deg) translateX(10px) rotate(0deg); }
+                    to { transform: rotate(360deg) translateX(10px) rotate(-360deg); } }

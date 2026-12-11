@@ -105,6 +105,9 @@ const ICONOS = {
   esposas: ["M1.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0", "M13.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0",
             "M4.5 12.5V10.5h3v2M16.5 12.5V10.5h3v2", "M6 10.5L9 6.5M18 10.5L15 6.5",
             "M9 5.5a1.5 1 0 1 0 3 0a1.5 1 0 1 0-3 0M12 5.5a1.5 1 0 1 0 3 0a1.5 1 0 1 0-3 0"],
+  soc: ["M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0", "M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"],
+  escudo: ["M12 3l7 3v5c0 4.5-3 8-7 10c-4-2-7-5.5-7-10V6z", "M9 12l2 2l4-4"],
+  candado: ["M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z", "M8 11V7a4 4 0 1 1 8 0v4"],
   anular: ["M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0", "M5.7 5.7l12.6 12.6"],
   volver: ["M9 14l-4-4l4-4", "M5 10h11a4 4 0 1 1 0 8h-1"],
   virus: ["M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0", "M12 7V3M11 3h2M12 17v4M11 21h2M7 12H3M3 11v2M17 12h4M21 11v2",
@@ -297,6 +300,105 @@ function detalleDeTabla(t, imagen, { alVolver, esDestino, elegida }) {
   return caja;
 }
 
+// --- La escena tras un viaje -----------------------------------------------------
+//
+// Junto al mapa, antes del texto, mientras el mapa resalta el camino: lo que
+// pasó al llegar, según el cuadro de un viaje (línea editorial §10; autor,
+// 2026-12-11). Las piezas: A, el virus cruza girando de lado a lado; B, el
+// SOC cruza con la lupa dando vueltas a su lado; C, la tabla donde estaba el
+// virus se cifra; D, tu tabla queda protegida. Caso 1 (estaba, reto bien):
+// A, B, D. Caso 2 (estaba, reto mal): A. Caso 3 (no estaba, reto bien): B,
+// C. Caso 4 (no estaba, reto mal): C.
+// Un toque en la escena la salta. Con «pausa» a cero o con menos movimiento
+// pedido, no hay escena.
+
+function cajaDeTabla(nombre, imagenes) {
+  const caja = el("div", undefined, { class: "escena-tabla" });
+  if (imagenes[nombre]) caja.append(el("img", undefined, { src: imagenes[nombre].ruta, width: 20, height: 20, alt: "" }));
+  caja.append(el("span", nombre));
+  return caja;
+}
+function actor(nombre, clase) {
+  const a = el("div", undefined, { class: `actor ${clase}`, "aria-hidden": "true" });
+  a.append(icono(nombre, 34));
+  return a;
+}
+
+async function animarEscena(escenario, v, imagenes, { paso, alRecorrer }) {
+  let saltada = false;
+  const vivas = new Set();
+  escenario.addEventListener("click", () => { saltada = true; for (const a of vivas) a.finish(); });
+  const mover = (elemento, fotogramas, duracion, extra = {}) => {
+    if (saltada) return Promise.resolve();
+    const a = elemento.animate(fotogramas, { duration: duracion, easing: "ease-in-out", fill: "forwards", ...extra });
+    vivas.add(a);
+    return a.finished.catch(() => {}).finally(() => vivas.delete(a));
+  };
+  const pausa = (ms) => saltada ? Promise.resolve() : esperar(ms);
+  const escena = el("div", undefined, { class: "escena-lienzo" });
+  escenario.append(escena);
+  // El mapa resalta el camino del viaje a la vez que corre la escena.
+  const enElMapa = alRecorrer();
+  // De fuera a fuera: de antes de verse por la izquierda a dejar de verse por
+  // la derecha, en todo el ancho de la escena.
+  const cruzar = (actorEl, duracion, giro = 0) => {
+    const ancho = escena.clientWidth, propio = actorEl.offsetWidth || 40;
+    return mover(actorEl, [{ transform: `translateX(${-propio}px) rotate(0deg)` },
+                           { transform: `translateX(${ancho}px) rotate(${giro}deg)` }], duracion, { easing: "linear" });
+  };
+
+  // El SOC con la lupa dando vueltas a su lado.
+  const socConLupa = () => {
+    const soc = el("div", undefined, { class: "actor grupo-soc cruza", "aria-hidden": "true" });
+    const orbita = el("div", undefined, { class: "orbita" });
+    orbita.append(icono("lupa", 22));
+    soc.append(icono("soc", 34), orbita);
+    return soc;
+  };
+  // C y D: el nombre de la tabla en gris se torna rojo (cifrada) o verde
+  // (protegida), y aparece al lado, desvaneciéndose a la inversa, la palabra.
+  const marcar = async (nombre, estado) => {
+    const fila = el("div", undefined, { class: "escena-cifrado" });
+    const tabla = cajaDeTabla(nombre, imagenes);
+    const texto = el("span", estado, { class: `escena-estado ${estado}` });
+    fila.append(tabla, texto);
+    escena.append(fila);
+    await mover(tabla, [{ opacity: 0 }, { opacity: 1 }], paso);
+    await pausa(paso);
+    tabla.classList.add(estado);
+    await pausa(paso);
+    await mover(texto, [{ opacity: 0 }, { opacity: 1 }], paso * 2);
+  };
+
+  if (v.escena === "huye-y-sigue") {
+    // 1. A, B y D: el virus huye girando; el SOC, con la lupa, lo sigue; tu
+    //    tabla queda protegida.
+    const virus = actor("virus", "virus cruza");
+    const soc = socConLupa();
+    escena.append(virus, soc);
+    const huida = cruzar(virus, paso * 5, 720);
+    await pausa(paso * 2);
+    await Promise.all([huida, cruzar(soc, paso * 5)]);
+    await marcar(v.protegida, "protegida");
+  } else if (v.escena === "salta-sin-seguir") {
+    // 2. A: el virus huye girando, igual; el SOC no aparece. No se cifra nada.
+    const virus = actor("virus", "virus cruza");
+    escena.append(virus);
+    await cruzar(virus, paso * 5, 720);
+  } else {
+    // 3. B y C: el SOC busca con la lupa y no hay virus. 4. C: ni SOC ni
+    //    virus. En los dos se cifra la tabla donde estaba el virus.
+    if (v.escena === "lupa") {
+      const soc = socConLupa();
+      escena.append(soc);
+      await cruzar(soc, paso * 5);
+    }
+    await marcar(v.cifrada, "cifrada");
+  }
+  await enElMapa;
+  await pausa(paso);
+}
+
 // La tabla cuyo diseño se está viendo: estado de la pantalla, como los de
 // abajo; se mantiene al repintar y se olvida al cambiar de misión.
 let tablaEnDetalle = null;
@@ -378,11 +480,22 @@ export async function pintarMision(raiz, e, { posiciones, imagenes, disenos = {}
   if (tablaEnDetalle) verTabla(tablaEnDetalle);
 
   // Lo que acaba de pasar: el camino del viaje y la escena.
+  // Tras un viaje: primero la escena, junto al mapa; después, el texto.
   if (ultimo) {
+    const conEscena = pausa > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (conEscena) {
+      const escenario = el("section", undefined, { class: "escenario", "data-animacion": ultimo.escena,
+                                                  title: "Toca para saltar la escena" });
+      columnaJuego.append(escenario);
+      await animarEscena(escenario, ultimo, imagenes, { paso: pausa * 2,
+                                                        alRecorrer: () => recorrer(ultimo.camino, pausa) });
+      escenario.remove();
+    } else {
+      await recorrer(ultimo.camino, pausa);
+    }
     const aviso = el("p", ESCENAS[ultimo.escena](ultimo), { class: `escena ${ultimo.escena}`, "data-escena": ultimo.escena });
     columnaJuego.append(aviso);
     if (ultimo.rasgo) columnaJuego.append(el("p", `Nuevo rasgo del virus. ${ultimo.rasgo}`, { class: "rasgo-nuevo" }));
-    await recorrer(ultimo.camino, pausa);
   }
 
   if (e.final) {
