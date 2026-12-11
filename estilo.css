@@ -241,7 +241,8 @@ select { font: inherit; font-size: .9rem; color: var(--crt-texto); background: v
 .escena-tabla.cifrada { background: #fecaca; border-color: #b91c1c; color: #7f1d1d; }
 .actor { position: absolute; left: 50%; top: 50%; margin: -17px 0 0 -17px; line-height: 0; }
 .actor.virus { color: #ff6b6b; filter: drop-shadow(0 0 4px rgba(255, 80, 80, .8)); }
-.actor.cruza { left: 0; margin-left: 0; margin-top: -17px; }
+/* Fuera de la vista, a la izquierda, hasta que empieza a cruzar. */
+.actor.cruza { left: 0; margin-left: 0; margin-top: -17px; transform: translateX(-200%); }
 .escena-cifrado { display: flex; align-items: center; gap: 1rem; }
 .escena-estado { font-weight: bold; font-size: 1.2rem; letter-spacing: .1em; text-transform: uppercase; }
 .escena-estado.cifrada { color: #ff6b6b; text-shadow: 0 0 6px rgba(255, 80, 80, .7); }
