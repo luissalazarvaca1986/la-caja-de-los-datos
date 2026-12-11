@@ -49,12 +49,12 @@ const pausa = parametros.has("rapido") ? 0 : 300;
 const raiz = document.querySelector("main");
 const motor = crearMotor(indexedDB, { cargar, cargarVersion, cargarBanco, cargarContenido, azar,
                                       almacenamiento: navigator.storage });
-let posiciones = null, imagenes = {}, actual = null;
+let posiciones = null, imagenes = {}, disenos = {}, actual = null;
 
 const fallo = (error) => pintarError(raiz, error);
 const mostrar = (estado, ultimo = null) => {
   actual = estado.id;
-  return pintarMision(raiz, estado, { posiciones, imagenes, ultimo, pausa, acciones });
+  return pintarMision(raiz, estado, { posiciones, imagenes, disenos, ultimo, pausa, acciones });
 };
 const acciones = {
   alNueva: () => motor.nuevaMision().then(e => mostrar(e), fallo),
@@ -62,6 +62,7 @@ const acciones = {
     motor.viajar(actual, destino, opcion).then(({ viaje, estado }) => mostrar(estado, viaje), fallo),
   alAnotar: (rasgo, valor) => motor.anotar(actual, rasgo, valor).then(e => mostrar(e), fallo),
   alEmitir: (id) => motor.emitirOrden(actual, id).then(e => mostrar(e), fallo),
+  alAnular: () => motor.anularOrden(actual).then(e => mostrar(e), fallo),
 };
 
 // Exportar: el objeto del motor, escrito como JSON en un archivo que el
@@ -92,6 +93,7 @@ async function importar(archivo) {
 async function inicio(aviso = null) {
   const datos = await motor.arrancar();
   imagenes = Object.fromEntries(datos.tablas.filter(t => t.imagen).map(t => [t.nombre, t.imagen]));
+  disenos = Object.fromEntries(datos.tablas.map(t => [t.nombre, t]));
   posiciones ??= await pedir("../modelo/mapa.json", "json");
   pintarPie(document.querySelector("footer"), datos.persistente);
   pintarInicio(raiz, datos, {

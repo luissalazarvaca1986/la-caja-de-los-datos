@@ -221,10 +221,20 @@ export async function viajar(db, catalogo, id, destino, opcionId,
 // --- Anotar y emitir la orden -----------------------------------------------------
 
 // El jugador anota él mismo un rasgo (puede equivocarse); null lo borra.
+// Cambiar lo anotado anula la orden de captura vigente, si la misión no ha
+// terminado (autor, 2026-12-11): la orden se emitió con otros rasgos. En la
+// misma transacción, para que no quede una sin la otra.
 export function anotar(db, id, rasgo, valor) {
   if (!RASGOS.includes(rasgo)) return Promise.reject(new ErrorPartida(`«${rasgo}» no es un rasgo`));
   return new Promise((ok, mal) => {
-    const tx = db.transaction(EXPEDIENTE, "readwrite");
+    const tx = db.transaction([EXPEDIENTE, "mision", "orden_captura"], "readwrite");
+    tx.objectStore("mision").get(id).onsuccess = (ev) => {
+      if (!ev.target.result || ev.target.result.resultado) return;
+      const ordenes = tx.objectStore("orden_captura");
+      ordenes.index("mision_id").getKey(id).onsuccess = (k) => {
+        if (k.target.result !== undefined) ordenes.delete(k.target.result);
+      };
+    };
     let motivo = null;
     tx.oncomplete = () => ok();
     tx.onabort = () => mal(motivo ?? tx.error);
@@ -248,6 +258,23 @@ export async function emitirOrden(db, catalogo, id, ransomwareId, { reloj = new 
   if (d.orden) throw new ErrorPartida("La orden de captura ya está emitida");
   await guardarFila(db, catalogo.orden_captura,
     { mision_id: id, ransomware_id: ransomwareId, emitida_en: ahora(reloj).fechaHora }, { modelo: catalogo });
+}
+
+// Anular la orden (autor, 2026-12-11): mientras la misión no termine, la
+// orden se puede retirar para emitirla contra otro. Se borra su fila: sigue
+// habiendo una como mucho, y ninguna tabla señala a orden_captura.
+export async function anularOrden(db, id) {
+  const d = await leerMision(db, id);
+  if (!d.mision) throw new ErrorPartida(`No existe la misión ${id}`);
+  if (d.mision.resultado) throw new ErrorPartida(`La misión ${id} ya terminó`);
+  if (!d.orden) throw new ErrorPartida("No hay orden de captura que anular");
+  await new Promise((ok, mal) => {
+    const tx = db.transaction("orden_captura", "readwrite");
+    tx.oncomplete = () => ok();
+    tx.onabort = () => mal(tx.error);
+    const almacen = tx.objectStore("orden_captura");
+    almacen.delete(d.orden[almacen.keyPath]);
+  });
 }
 
 // --- Lo que ve la vista -------------------------------------------------------------
@@ -286,7 +313,8 @@ export async function estadoDeMision(db, id) {
         .map(([valor, nombre]) => ({ valor, nombre })),
     }])),
     anotados,
-    sospechosos: d.sospechosos.map(s => ({ id: s.id, alias: s.alias, rasgos: rasgosDe(s) })),
+    sospechosos: d.sospechosos.map(s => ({ id: s.id, alias: s.alias, descripcion: s.descripcion,
+                                           rasgos: rasgosDe(s) })),
     encajan: encajan(d.sospechosos, anotados).map(s => s.id),
     orden: d.orden ? d.sospechosos.find(s => s.id === d.orden.ransomware_id).alias : null,
     final: terminada ? final({ encuentros: ya.encuentros, viajes: d.mision.viajes_usados,

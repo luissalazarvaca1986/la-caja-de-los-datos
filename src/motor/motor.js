@@ -18,7 +18,7 @@ import { migrarBase } from "../almacen/migrar.js";
 import { exportarPartidas, importarPartidas } from "../almacen/copia.js";
 import { sincronizarBanco, imagenesDeTablas } from "../almacen/banco.js";
 import { cargarSospechosos, sincronizarRetos } from "../almacen/contenido.js";
-import { EXPEDIENTE, nuevaMision, viajar, anotar, emitirOrden, estadoDeMision,
+import { EXPEDIENTE, nuevaMision, viajar, anotar, emitirOrden, anularOrden, estadoDeMision,
          misionEnCurso } from "../partida/mision.js";
 
 export const NOMBRE_BASE = "la-caja-de-los-datos";
@@ -126,6 +126,10 @@ export function crearMotor(fabrica, { cargar, cargarVersion, cargarBanco, cargar
           nombre: t.nombre,
           descripcion: t.descripcion,
           columnas: t.campos.length,
+          // El diseño, para enseñarlo al pulsar la tabla en el mapa: copias,
+          // para que la vista no pueda tocar el catálogo.
+          campos: t.campos.map(c => ({ ...c })),
+          relaciones: (t.relaciones ?? []).map(r => ({ ...r })),
           imagen: imagenes[t.nombre] ?? null,
         })),
         banco,
@@ -178,6 +182,11 @@ export function crearMotor(fabrica, { cargar, cargarVersion, cargarBanco, cargar
     async emitirOrden(id, ransomwareId) {
       await abierta();
       await emitirOrden(db, catalogo, id, ransomwareId, opciones());
+      return estadoDeMision(db, id);
+    },
+    async anularOrden(id) {
+      await abierta();
+      await anularOrden(db, id);
       return estadoDeMision(db, id);
     },
   };

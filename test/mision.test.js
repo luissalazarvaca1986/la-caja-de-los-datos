@@ -118,6 +118,31 @@ test("derrota: cinco encuentros con la orden de otro sospechoso", async () => {
   assert.deepEqual(estado.final, { resultado: "orden-errada", mensaje: DERROTA });
 });
 
+test("la orden se anula y se emite contra otro; la última es la que cuenta", async () => {
+  const { p, estado: e0 } = await empezar(3);
+  const s = await p.secreto(e0.id);
+  const otro = s.culpable === 1 ? 2 : 1;
+  let estado = await p.motor.emitirOrden(e0.id, otro);
+  estado = await p.motor.anularOrden(e0.id);
+  assert.equal(estado.orden, null);
+  await assert.rejects(p.motor.anularOrden(e0.id), /No hay orden/);
+  estado = await p.motor.emitirOrden(e0.id, s.culpable);
+  for (let i = 0; i < 5; i++) ({ estado } = await jugar(p, estado, { tabla: true, reto: true }));
+  assert.deepEqual(estado.final, { resultado: "victoria", mensaje: VICTORIA });
+  await assert.rejects(p.motor.anularOrden(e0.id), /ya terminó/);
+  assert.deepEqual(await auditarBase(await p.abrir()), []);
+});
+
+test("cambiar lo anotado anula la orden vigente", async () => {
+  const { p, estado: e0 } = await empezar(4);
+  let estado = await p.motor.emitirOrden(e0.id, 1);
+  assert.notEqual(estado.orden, null);
+  const [rasgo, info] = Object.entries(estado.posibles)[0];
+  estado = await p.motor.anotar(e0.id, rasgo, info.valores[0].valor);
+  assert.equal(estado.orden, null);
+  assert.deepEqual(await auditarBase(await p.abrir()), []);
+});
+
 test("derrota: diez viajes sin el quinto encuentro; cada fallo cifra la tabla del virus", async () => {
   const { p, estado: e0 } = await empezar(6);
   let estado = e0;

@@ -31,7 +31,9 @@ function estadoDeTabla(nombre, e) {
 }
 
 // Devuelve el <svg> y una función para resaltar un camino.
-export function dibujarMapa(posiciones, imagenes, e, { alElegir } = {}) {
+// «alVer(nombre)»: se pulsó una tabla (cualquiera). «alElegir(nombre)»: se
+// pulsó una de las ofrecidas como destino.
+export function dibujarMapa(posiciones, imagenes, e, { alElegir, alVer } = {}) {
   const margen = 10;
   const mapa = svg("svg", {
     viewBox: `${-margen} ${-margen} ${posiciones.ancho + 2 * margen} ${posiciones.alto + 2 * margen}`,
@@ -57,11 +59,18 @@ export function dibujarMapa(posiciones, imagenes, e, { alElegir } = {}) {
     texto.textContent = nombre;
     g.append(texto);
     if (nombre === e.jugador) { g.classList.add("jugador"); g.setAttribute("data-jugador", ""); }
-    if (destinos.includes(nombre) && alElegir) {
+    const esDestino = destinos.includes(nombre) && alElegir;
+    if (esDestino) {
       g.classList.add("destino");
-      g.setAttribute("tabindex", "0");
       g.setAttribute("data-destino", nombre);
-      g.addEventListener("click", () => alElegir(nombre));
+    }
+    if (esDestino || alVer) {
+      g.classList.add("pulsable");
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      const pulsar = () => { if (esDestino) alElegir(nombre); alVer?.(nombre); };
+      g.addEventListener("click", pulsar);
+      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pulsar(); } });
     }
     nodos[nombre] = g;
     mapa.append(g);
@@ -85,25 +94,91 @@ export function dibujarMapa(posiciones, imagenes, e, { alElegir } = {}) {
 
 // --- Las pantallas -------------------------------------------------------------------
 
-function cabecera(e) {
-  return el("p", `Misión ${e.id} · viajes ${e.viajes.usados} de ${e.viajes.maximos} · `
-    + `encuentros ${e.encuentros.hechos} de ${e.encuentros.necesarios}`
-    + (e.orden ? ` · orden de captura contra ${e.orden}` : ""),
-    { class: "cabecera", "data-viajes": e.viajes.usados, "data-encuentros": e.encuentros.hechos });
+// Los indicadores de la misión, cortos, en la esquina de abajo a la
+// derecha: icono y número. El nombre entero va en «title» y «aria-label».
+const ICONOS = {
+  placa: ["M12 3l7 3v5c0 4.5-3 8-7 10c-4-2-7-5.5-7-10V6z",
+          "M12 8.5l1.1 2.2l2.4.3l-1.75 1.7l.4 2.4L12 14l-2.15 1.1l.4-2.4L8.5 11l2.4-.3z"],
+  avion: ["M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2-7h-4l-2 2h-3l2-4l-2-4h3l2 2h4l-2-7h3z"],
+  lupa: ["M4 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0", "M21 21l-6.5-6.5"],
+  // Las esposas: dos argollas con su bisagra y la cadena que las une.
+  esposas: ["M1.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0", "M13.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0",
+            "M4.5 12.5V10.5h3v2M16.5 12.5V10.5h3v2", "M6 10.5L9 6.5M18 10.5L15 6.5",
+            "M9 5.5a1.5 1 0 1 0 3 0a1.5 1 0 1 0-3 0M12 5.5a1.5 1 0 1 0 3 0a1.5 1 0 1 0-3 0"],
+  anular: ["M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0", "M5.7 5.7l12.6 12.6"],
+  volver: ["M9 14l-4-4l4-4", "M5 10h11a4 4 0 1 1 0 8h-1"],
+  virus: ["M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0", "M12 7V3M11 3h2M12 17v4M11 21h2M7 12H3M3 11v2M17 12h4M21 11v2",
+          "M8.5 8.5L6 6M5 7l2-2M15.5 15.5L18 18M17 19l2-2M15.5 8.5L18 6M17 5l2 2M8.5 15.5L6 18M5 17l2 2"],
+};
+function icono(nombre, lado = 18) {
+  const dibujo = svg("svg", { viewBox: "0 0 24 24", width: lado, height: lado, "aria-hidden": "true", fill: "none",
+    stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  for (const d of ICONOS[nombre]) dibujo.append(svg("path", { d }));
+  return dibujo;
+}
+// El cuarto es un botón: el virus y un guion si no hay orden de captura, o
+// una marca si ya la hay. Abre y cierra el expediente.
+function indicadores(e, alExpediente) {
+  const barra = el("div", undefined, { class: "indicadores",
+    "data-viajes": e.viajes.usados, "data-encuentros": e.encuentros.hechos });
+  const indicador = (nombre, valor, titulo) => {
+    const caja = el("span", undefined, { class: "indicador", title: titulo, "aria-label": titulo });
+    caja.append(icono(nombre), el("span", valor));
+    return caja;
+  };
+  barra.append(indicador("placa", String(e.id), `Misión ${e.id}`),
+    indicador("avion", `${e.viajes.usados}/${e.viajes.maximos}`,
+      `Viajes: ${e.viajes.usados} de ${e.viajes.maximos}`),
+    indicador("lupa", `${e.encuentros.hechos}/${e.encuentros.necesarios}`,
+      `Encuentros: ${e.encuentros.hechos} de ${e.encuentros.necesarios}`));
+  const titulo = e.orden ? `Expediente: orden de captura contra ${e.orden}` : "Expediente: sin orden de captura";
+  const boton = el("button", undefined, { type: "button", class: "indicador indicador-boton", title: titulo,
+    "aria-label": titulo, "aria-controls": "expediente", "aria-expanded": String(expedienteAbierto),
+    "data-expediente": e.orden ? "orden" : "" });
+  boton.append(icono("virus"), el("span", e.orden ? "✓" : "–"));
+  boton.addEventListener("click", alExpediente);
+  barra.append(boton);
+  return barra;
 }
 
-// Rasgos revelados, lo que el jugador anota y los sospechosos que encajan.
-function expediente(e, { alAnotar, alEmitir }) {
-  const caja = el("section", undefined, { class: "expediente" });
-  caja.append(el("h3", "Rasgos del virus"));
-  const lista = el("ul", undefined, { "data-rasgos": e.rasgos.length });
-  for (const r of e.rasgos) lista.append(el("li", r));
-  if (!e.rasgos.length) lista.append(el("li", "Todavía ninguno: cada encuentro revela uno."));
-  caja.append(lista);
-  caja.append(el("h3", "Tu expediente"));
+// El mapa se arrastra con el dedo o el ratón dentro de su columna. Si la
+// página está girada (pantalla vertical, ver estilo.css), el arrastre se
+// gira también, para que el mapa siga al dedo. Un arrastre no es un clic:
+// no elige destino.
+function arrastrable(caja) {
+  let inicio = null, movido = false;
+  caja.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0) return;
+    inicio = { x: ev.clientX, y: ev.clientY, izq: caja.scrollLeft, arriba: caja.scrollTop };
+    movido = false;
+  });
+  caja.addEventListener("pointermove", (ev) => {
+    if (!inicio) return;
+    let dx = ev.clientX - inicio.x, dy = ev.clientY - inicio.y;
+    if (!movido && Math.hypot(dx, dy) < 5) return;
+    if (!movido) { movido = true; caja.setPointerCapture(ev.pointerId); caja.classList.add("arrastrando"); }
+    if (matchMedia("(orientation: portrait)").matches) [dx, dy] = [dy, -dx];
+    caja.scrollLeft = inicio.izq - dx;
+    caja.scrollTop = inicio.arriba - dy;
+  });
+  const soltar = () => { inicio = null; caja.classList.remove("arrastrando"); };
+  caja.addEventListener("pointerup", soltar);
+  caja.addEventListener("pointercancel", soltar);
+  caja.addEventListener("click", (ev) => {
+    if (movido) { ev.stopPropagation(); ev.preventDefault(); movido = false; }
+  }, true);
+}
+
+// Lo que el jugador anota y los sospechosos que encajan.
+function expediente(e, { alAnotar, alEmitir, alAnular }) {
+  const caja = el("section", undefined, { class: "expediente", id: "expediente" });
+  // Los rasgos revelados no se repiten aquí: el juego los dice una vez, al
+  // encontrar al virus, y el jugador los anota (y puede equivocarse).
+  caja.append(el("h3", "Expediente"));
   const formulario = el("div", undefined, { class: "anotaciones" });
   for (const [rasgo, info] of Object.entries(e.posibles)) {
-    const etiqueta = el("label", `${info.etiqueta} `);
+    const etiqueta = el("label");
+    etiqueta.append(el("span", info.etiqueta, { class: "anotacion-nombre" }));
     const selector = el("select", undefined, { "data-rasgo": rasgo });
     selector.append(el("option", "(sin anotar)", { value: "" }));
     for (const v of info.valores) {
@@ -117,20 +192,110 @@ function expediente(e, { alAnotar, alEmitir }) {
     etiqueta.append(selector);
     formulario.append(etiqueta);
   }
-  caja.append(formulario);
+  const lado = el("div", undefined, { class: "expediente-columnas" });
+  const izquierda = el("div"), derecha = el("div");
+  izquierda.append(caja.lastElementChild, formulario);       // «Expediente» y el formulario
+  // Los que encajan, como botones; el elegido se ve en su ficha debajo.
+  if (!e.encajan.includes(sospechosoElegido)) sospechosoElegido = null;
   const sospechosos = el("ul", undefined, { class: "sospechosos", "data-encajan": e.encajan.length });
   for (const s of e.sospechosos.filter(x => e.encajan.includes(x.id))) {
-    const li = el("li", `${s.alias} `);
-    if (!e.orden && !e.final) {
-      const b = el("button", "Emitir orden de captura", { "data-orden": s.id });
-      b.addEventListener("click", () => alEmitir(s.id, s.alias));
-      li.append(b);
-    }
+    const b = el("button", s.alias, { type: "button", "data-sospechoso": s.id,
+                                       "aria-pressed": String(s.id === sospechosoElegido) });
+    if (s.alias === e.orden) { b.classList.add("con-orden"); b.title = "Orden de captura emitida"; }
+    b.addEventListener("click", () => {
+      sospechosoElegido = s.id === sospechosoElegido ? null : s.id;
+      const nueva = expediente(e, { alAnotar, alEmitir, alAnular });
+      nueva.hidden = caja.hidden;
+      caja.replaceWith(nueva);
+    });
+    const li = el("li");
+    li.append(b);
     sospechosos.append(li);
   }
-  caja.append(el("h3", `Sospechosos que encajan: ${e.encajan.length}`), sospechosos);
+  derecha.append(el("h3", `Sospechosos que encajan: ${e.encajan.length}`), sospechosos);
+  const elegido = e.sospechosos.find(x => x.id === sospechosoElegido);
+  if (elegido) derecha.append(ficha(elegido, e, { alEmitir, alAnular }));
+  lado.append(izquierda, derecha);
+  caja.append(lado);
+  // La orden vigente, al pie del panel.
+  if (e.orden) caja.append(el("p", `Orden de captura emitida contra ${e.orden}.`, { class: "orden-emitida" }));
   return caja;
 }
+
+// La ficha de un sospechoso: su nombre, su descripción, sus rasgos con su
+// nombre, y el botón de la orden de captura si todavía se puede emitir.
+function ficha(s, e, { alEmitir, alAnular }) {
+  const caja = el("article", undefined, { class: "ficha", "data-ficha": s.id });
+  caja.append(el("h3", s.alias), el("p", s.descripcion, { class: "ficha-descripcion" }));
+  const rasgos = el("dl");
+  for (const [rasgo, info] of Object.entries(e.posibles)) {
+    const valor = info.valores.find(v => JSON.stringify(v.valor) === JSON.stringify(s.rasgos[rasgo]));
+    rasgos.append(el("dt", info.etiqueta), el("dd", valor?.nombre ?? String(s.rasgos[rasgo])));
+  }
+  caja.append(rasgos);
+  // Con una orden vigente, la ficha (la de cualquiera) ofrece anularla; ya
+  // anulada, sale el botón de emitirla contra este. El expediente sigue
+  // abierto para eso.
+  if (e.orden && !e.final) {
+    const b = el("button", undefined, { type: "button", class: "boton-anular", "data-anular": "" });
+    b.append(icono("anular", 40), el("span", `Cancelar orden de captura contra ${e.orden}`));
+    b.addEventListener("click", () => alAnular());
+    caja.append(b);
+  }
+  if (!e.orden && !e.final) {
+    const b = el("button", undefined, { type: "button", class: "boton-orden", "data-orden": s.id });
+    b.append(icono("esposas", 40), el("span", "Emitir orden de captura"));
+    // Emitida la orden, el expediente se cierra (al repintar, sale cerrado).
+    b.addEventListener("click", () => { expedienteAbierto = false; alEmitir(s.id, s.alias); });
+    caja.append(b);
+  }
+  return caja;
+}
+
+// El diseño de una tabla, en lugar del mapa: sus columnas con su tipo, la
+// clave, lo obligatorio, lo único, el valor por omisión y a qué señala cada
+// clave foránea. El botón de la esquina vuelve al mapa.
+function detalleDeTabla(t, imagen, { alVolver, esDestino, elegida }) {
+  const caja = el("section", undefined, { class: "detalle-tabla", "data-detalle": t.nombre });
+  const volver = el("button", undefined, { type: "button", class: "volver", title: "Volver al mapa",
+                                           "aria-label": "Volver al mapa", "data-volver": "" });
+  volver.append(icono("volver", 18), el("span", "Mapa"));
+  volver.addEventListener("click", alVolver);
+  const titulo = el("h3");
+  if (imagen) titulo.append(el("img", undefined, { src: imagen.ruta, width: 20, height: 20, alt: "" }));
+  titulo.append(el("span", t.nombre));
+  caja.append(volver, titulo, el("p", t.descripcion, { class: "detalle-descripcion" }));
+  if (esDestino) caja.append(el("p", elegida ? "Destino elegido para el próximo viaje." : "Es uno de los destinos posibles.",
+                                { class: "detalle-destino" }));
+  const señala = Object.fromEntries((t.relaciones ?? []).map(r => [r.campo, `${r.tabla}.${r.campoDestino}`]));
+  const tabla = el("table");
+  const cabeza = el("tr");
+  for (const c of ["Columna", "Tipo", "Restricciones"]) cabeza.append(el("th", c));
+  tabla.append(el("thead"), el("tbody"));
+  tabla.tHead.append(cabeza);
+  for (const c of t.campos ?? []) {
+    const notas = [c.pk && "PK", señala[c.nombre] && `FK → ${señala[c.nombre]}`, c.obligatorio && "NOT NULL",
+                   c.unico && "UNIQUE", c.omision !== undefined && `DEFAULT ${c.omision}`].filter(Boolean);
+    const fila = el("tr", undefined, c.pk ? { class: "clave" } : {});
+    fila.append(el("td", c.nombre), el("td", c.tipo), el("td", notas.join(" · ")));
+    tabla.tBodies[0].append(fila);
+  }
+  caja.append(tabla);
+  return caja;
+}
+
+// La tabla cuyo diseño se está viendo: estado de la pantalla, como los de
+// abajo; se mantiene al repintar y se olvida al cambiar de misión.
+let tablaEnDetalle = null;
+
+// El sospechoso elegido en el expediente: estado de la pantalla, como el de
+// abajo; se olvida si deja de encajar.
+let sospechosoElegido = null;
+let misionPintada = null;             // al cambiar de misión, se olvida todo lo anterior
+
+// Si el expediente está abierto. Es estado de la pantalla, no de la partida:
+// se recuerda entre repintados (anotar repinta) y no se guarda en la base.
+let expedienteAbierto = false;
 
 const ESCENAS = {
   "huye-y-sigue": (v) => `¡Estaba aquí! El virus huye y el SOC lo sigue. La tabla «${v.protegida}» queda protegida.`,
@@ -140,13 +305,27 @@ const ESCENAS = {
 };
 
 // La pantalla de la misión: mapa, pista, destinos, reto y expediente.
-// «acciones»: alViajar(destino, opcion), alAnotar, alEmitir, alNueva.
-export async function pintarMision(raiz, e, { posiciones, imagenes, ultimo = null, pausa = 300, acciones }) {
+// «acciones»: alViajar(destino, opcion), alAnotar, alEmitir, alAnular, alNueva.
+export async function pintarMision(raiz, e, { posiciones, imagenes, disenos = {}, ultimo = null, pausa = 300,
+                                             acciones }) {
   let elegido = null;
+  if (e.id !== misionPintada) {
+    misionPintada = e.id; expedienteAbierto = false; sospechosoElegido = null; tablaEnDetalle = null;
+  }
   const columnaMapa = el("div", undefined, { class: "columna-mapa" });
   const columnaJuego = el("div", undefined, { class: "columna-juego" });
-  raiz.replaceChildren(cabecera(e), el("div", undefined, { class: "partida" }));
-  raiz.querySelector(".partida").append(columnaMapa, columnaJuego);
+  const derecha = el("div", undefined, { class: "columna-derecha" });
+  const panel = expediente(e, acciones);   // «hidden» se fija aquí, no dentro
+  panel.hidden = !expedienteAbierto;
+  derecha.append(columnaJuego, panel, indicadores(e, (ev) => {
+    const actual = raiz.querySelector("#expediente");     // la ficha lo puede haber rehecho
+    expedienteAbierto = actual.hidden;
+    actual.hidden = !expedienteAbierto;
+    ev.currentTarget.setAttribute("aria-expanded", String(expedienteAbierto));
+  }));
+  raiz.replaceChildren(el("div", undefined, { class: "partida" }));
+  raiz.querySelector(".partida").append(columnaMapa, derecha);
+  arrastrable(columnaMapa);
 
   const elegir = (destino) => {
     elegido = destino;
@@ -154,9 +333,32 @@ export async function pintarMision(raiz, e, { posiciones, imagenes, ultimo = nul
       b.classList.toggle("elegido", b.getAttribute("data-destino") === destino);
     raiz.querySelector(".reto")?.removeAttribute("hidden");
   };
+  // El diseño de una tabla ocupa la columna del mapa; al volver, el mapa
+  // queda donde estaba. Tras un viaje se vuelve al mapa, para ver el camino.
+  if (ultimo) tablaEnDetalle = null;
+  let dondeEstaba = { izq: 0, arriba: 0 };
+  const volverAlMapa = () => {
+    tablaEnDetalle = null;
+    columnaMapa.querySelector(".detalle-tabla")?.remove();
+    mapa.removeAttribute("hidden");       // un <svg> no tiene la propiedad «hidden»
+    columnaMapa.scrollTo(dondeEstaba.izq, dondeEstaba.arriba);
+  };
+  const verTabla = (nombre) => {
+    if (!disenos[nombre]) return;
+    if (!columnaMapa.querySelector(".detalle-tabla"))
+      dondeEstaba = { izq: columnaMapa.scrollLeft, arriba: columnaMapa.scrollTop };
+    columnaMapa.querySelector(".detalle-tabla")?.remove();
+    tablaEnDetalle = nombre;
+    mapa.setAttribute("hidden", "");
+    columnaMapa.append(detalleDeTabla(disenos[nombre], imagenes[nombre], {
+      alVolver: volverAlMapa, esDestino: !!e.pendiente?.destinos.includes(nombre) && !e.final,
+      elegida: nombre === elegido }));
+    columnaMapa.scrollTo(0, 0);
+  };
   const { mapa, recorrer, teñir } = dibujarMapa(posiciones, imagenes, e,
-    { alElegir: e.pendiente && !e.final ? elegir : null });
+    { alElegir: e.pendiente && !e.final ? elegir : null, alVer: verTabla });
   columnaMapa.append(mapa);
+  if (tablaEnDetalle) verTabla(tablaEnDetalle);
 
   // Lo que acaba de pasar: el camino del viaje y la escena.
   if (ultimo) {
@@ -182,7 +384,7 @@ export async function pintarMision(raiz, e, { posiciones, imagenes, ultimo = nul
                                                    "data-final": e.final.resultado }));
     const nueva = el("button", "Misión nueva", { "data-nueva": "" });
     nueva.addEventListener("click", acciones.alNueva);
-    columnaJuego.append(nueva, expediente(e, acciones));
+    columnaJuego.append(nueva);
     return;
   }
 
@@ -215,5 +417,5 @@ export async function pintarMision(raiz, e, { posiciones, imagenes, ultimo = nul
     const marcada = reto.querySelector("input:checked");
     if (elegido && marcada) acciones.alViajar(elegido, Number(marcada.value));
   });
-  columnaJuego.append(reto, expediente(e, acciones));
+  columnaJuego.append(reto);
 }

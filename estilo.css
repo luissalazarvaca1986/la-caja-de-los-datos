@@ -83,10 +83,76 @@ code { font-family: inherit; color: #fff59d; }
   .marquesina-texto { animation: none; padding: 0 .75rem; white-space: normal; }
 }
 
-.partida { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-.columna-mapa { flex: 1 1 420px; max-width: 560px; }
-.columna-juego { flex: 1 1 320px; }
-.mapa { width: 100%; height: auto; }
+/* La misión: el mapa a la izquierda (un tercio, todo el alto) y el juego a
+   la derecha, con los indicadores abajo. Cada columna se desplaza sola. */
+main:has(> .partida) { overflow: hidden; }
+.partida { height: 100%; display: grid; grid-template-columns: 33% minmax(0, 1fr); gap: 1rem; }
+.columna-mapa {
+  overflow: auto; min-height: 0; cursor: grab; touch-action: none;
+  border: 2px solid var(--crt-texto); background: rgba(0, 0, 30, .25);
+}
+.columna-mapa.arrastrando { cursor: grabbing; }
+.columna-derecha { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .75rem; min-height: 0; }
+.columna-juego { overflow: auto; min-height: 0; }
+/* A tamaño natural (un píxel por unidad), o más si la columna es más ancha. */
+.mapa { display: block; width: max(100%, 450px); height: auto; }
+.indicadores { justify-self: end; display: flex; gap: 1rem; font-size: .95rem; }
+.indicador { display: inline-flex; align-items: center; gap: .3rem; }
+.indicador svg { color: #fff59d; filter: drop-shadow(0 0 2px var(--crt-brillo)); }
+.indicador-boton { padding: .1rem .5rem; border-width: 1px; }
+.indicador-boton[aria-expanded="true"] { background: var(--crt-texto); color: var(--crt-fondo); text-shadow: none; }
+.indicador-boton[aria-expanded="true"] svg { color: var(--crt-fondo); filter: none; }
+/* El expediente: un panel sobre el juego, en la misma celda; los
+   indicadores quedan a la vista para cerrarlo. */
+.columna-juego, .expediente { grid-row: 1; grid-column: 1; }
+.expediente {
+  z-index: 2; overflow: auto; min-height: 0; padding: .5rem 1rem;
+  background: var(--crt-fondo); border: 2px solid var(--crt-texto);
+}
+.expediente[hidden] { display: none; }
+.expediente h3 { margin: .5rem 0 .3rem; }
+/* El expediente, estrecho; los sospechosos y su ficha, con el resto. */
+.expediente-columnas { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); gap: 0 1.5rem; }
+.anotaciones label { display: flex; flex-direction: column; gap: .15rem; margin: .2rem 0 .5rem; }
+.anotacion-nombre { font-weight: bold; font-size: .8rem; }
+.anotaciones select { width: 100%; }
+/* El panel es una columna: lo de dentro se desplaza y la orden queda al pie. */
+.expediente:not([hidden]) { display: flex; flex-direction: column; }
+.expediente-columnas { flex: 1 0 auto; }
+.orden-emitida { color: var(--orden); font-weight: bold; margin: .75rem 0 0; padding-top: .5rem;
+                 border-top: 1px dashed var(--orden); }
+.sospechosos { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.sospechosos button[aria-pressed="true"] { background: var(--crt-texto); color: var(--crt-fondo); text-shadow: none; }
+/* Con orden de captura: el sospechoso y el indicador, en naranja. */
+:root { --orden: #ff9a1f; }
+.sospechosos button.con-orden { color: var(--orden); border-color: var(--orden); text-shadow: 0 0 4px rgba(255, 154, 31, .6); }
+.sospechosos button.con-orden[aria-pressed="true"] { background: var(--orden); color: var(--crt-fondo); text-shadow: none; }
+.indicador-boton[data-expediente="orden"] { color: var(--orden); border-color: var(--orden); }
+.indicador-boton[data-expediente="orden"] svg { color: var(--orden); }
+.indicador-boton[data-expediente="orden"]:hover, .indicador-boton[data-expediente="orden"]:focus-visible,
+.indicador-boton[data-expediente="orden"][aria-expanded="true"] { background: var(--orden); color: var(--crt-fondo); }
+.indicador-boton[data-expediente="orden"]:hover svg, .indicador-boton[data-expediente="orden"]:focus-visible svg,
+.indicador-boton[data-expediente="orden"][aria-expanded="true"] svg { color: var(--crt-fondo); }
+.ficha { margin-top: .75rem; border-top: 1px dashed var(--crt-texto); }
+/* El nombre del virus: amarillo, del tamaño del título de la cabecera y sin
+   brillo detrás. */
+.ficha h3 { color: #ffd700; font-size: clamp(1rem, 2.2vmax, 1.4rem); letter-spacing: .04em;
+           margin: .5rem 0 .2rem; text-shadow: none; background: none; }
+.ficha-descripcion { margin: .3rem 0 .5rem; font-size: .9rem; }
+.ficha dl { display: grid; grid-template-columns: auto 1fr; gap: .1rem .75rem; margin: 0 0 .6rem; font-size: .9rem; }
+.ficha dt { opacity: .85; }
+.ficha dd { margin: 0; color: #fff59d; }
+/* Emitir la orden: botón verde, con las esposas grandes encima del texto. */
+.boton-orden {
+  display: inline-flex; flex-direction: column; align-items: center; gap: .3rem;
+  padding: .5rem 1.2rem; background: #15803d; border-color: #4ade80; color: #fff;
+}
+.boton-orden:hover, .boton-orden:focus-visible { background: #22c55e; color: #fff; text-shadow: 0 0 4px rgba(255, 255, 255, .6); }
+.boton-anular { display: inline-flex; flex-direction: column; align-items: center; gap: .3rem;
+                padding: .5rem 1.2rem; background: #9a3412; border-color: var(--orden); color: #fff; }
+.boton-anular:hover, .boton-anular:focus-visible { background: #c2410c; color: #fff; }
+select { font: inherit; font-size: .9rem; color: var(--crt-texto); background: var(--crt-fondo);
+         border: 1px solid var(--crt-texto); }
 .mapa .relacion { stroke: #9ca3af; stroke-width: 1.2; }
 .mapa .relacion.recorrido { stroke: #2563eb; stroke-width: 3; }
 .mapa .tabla rect { fill: #e5e7eb; stroke: #6b7280; stroke-width: 1; }       /* gris: sin explorar */
@@ -97,15 +163,36 @@ code { font-family: inherit; color: #fff59d; }
 .mapa .tabla.recorrido rect { stroke: #2563eb; stroke-width: 3; }
 /* Después de «recorrido»: un destino ofrecido se ve como destino aunque el
    último viaje haya pasado por él. */
-.mapa .tabla.destino { cursor: pointer; }
+.mapa .tabla.pulsable { cursor: pointer; }
+.mapa .tabla.pulsable:focus-visible rect { stroke: #fff59d; stroke-width: 3; }
+.mapa[hidden] { display: none; }
 .mapa .tabla.destino rect { stroke: #d97706; stroke-width: 2.5; stroke-dasharray: 4 2; }
 .mapa .tabla.elegido rect { fill: #fde68a; }
 .mapa text { font-size: 10px; font-family: ui-monospace, monospace; pointer-events: none; text-shadow: none; }
 .destinos button.elegido { background: #fde68a; color: #000; text-shadow: none; }
 .reto .opcion { display: block; margin: .3rem 0; }
-.anotaciones label { display: block; margin: .25rem 0; }
 .reto code { white-space: pre-wrap; }
 .escena { font-weight: bold; }
 .derrota { color: #ffb4b4; }
 .victoria { color: #a7f3a0; }
 .plazo { color: #ffd166; }
+
+/* El diseño de una tabla, en la columna del mapa, con el botón de volver en
+   la esquina de arriba. */
+.detalle-tabla { padding: .6rem .75rem; }
+/* El botón, en la esquina y a la vista aunque se desplace el diseño. */
+.detalle-tabla .volver { position: sticky; top: 0; float: right; z-index: 1; margin: 0 0 .3rem .5rem;
+                         display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .5rem;
+                         font-size: .85rem; background: var(--crt-fondo); }
+.detalle-tabla .volver:hover, .detalle-tabla .volver:focus-visible { background: var(--crt-texto); }
+.detalle-tabla h3 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .3rem; color: #ffd700;
+                    text-shadow: none; }
+.detalle-tabla h3 img { filter: invert(58%) sepia(96%) saturate(1600%) hue-rotate(352deg) brightness(102%); }
+.detalle-descripcion { margin: 0 0 .5rem; font-size: .85rem; }
+.detalle-destino { margin: 0 0 .5rem; font-size: .85rem; color: var(--marquesina); }
+.detalle-tabla table { clear: both; border-collapse: collapse; font-size: .8rem; width: 100%; }
+.detalle-tabla th { text-align: left; border-bottom: 1px solid var(--crt-texto); padding: .15rem .4rem .15rem 0; }
+.detalle-tabla td { padding: .15rem .4rem .15rem 0; vertical-align: top; border-bottom: 1px dotted rgba(244, 247, 255, .3); }
+.detalle-tabla td:nth-child(2) { color: #fff59d; white-space: nowrap; }
+.detalle-tabla td:nth-child(3) { opacity: .9; }
+.detalle-tabla tr.clave td:first-child { color: #ffd700; font-weight: bold; }

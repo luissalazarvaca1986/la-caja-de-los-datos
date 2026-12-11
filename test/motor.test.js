@@ -39,6 +39,8 @@ test("la primera vez, el motor crea la base desde el modelo", async () => {
   const viaje = datos.tablas.find(t => t.nombre === "viaje");
   assert.equal(viaje.descripcion, modelo.viaje.descripcion);
   assert.equal(viaje.columnas, modelo.viaje.campos.length);
+  assert.deepEqual(viaje.campos, modelo.viaje.campos);
+  assert.deepEqual(viaje.relaciones, modelo.viaje.relaciones);
 });
 
 test("la segunda vez no vuelve a leer el modelo: la base ya existe", async () => {
