@@ -6,7 +6,7 @@
 
 import { crearMotor } from "./motor/motor.js";
 import { pintarInicio, pintarPie, pintarError } from "./vista/inicio.js";
-import { pintarMision } from "./vista/partida.js";
+import { pintarMision, arrastrable } from "./vista/partida.js";
 import { conSemilla } from "./partida/azar.js";
 
 async function pedir(ruta, como) {
@@ -47,6 +47,16 @@ const azar = semilla === null ? Math.random : conSemilla(Number(semilla));
 const pausa = parametros.has("rapido") ? 0 : 300;
 
 const raiz = document.querySelector("main");
+
+// La página no se desplaza nunca: lo hacen sus columnas. Si algo la mueve
+// (el navegador al enfocar un campo, por ejemplo), vuelve a su sitio; con la
+// página girada en el celular, se iba hacia arriba y rompía la interfaz.
+for (const caja of [document.documentElement, document.body])
+  caja.addEventListener("scroll", () => { if (caja.scrollTop || caja.scrollLeft) caja.scrollTo(0, 0); });
+addEventListener("scroll", () => { if (scrollX || scrollY) scrollTo(0, 0); });
+// La pantalla de inicio se desplaza entera (main); la de la misión, por
+// columnas, cada una con su arrastre.
+arrastrable(raiz, { soloGirada: true, si: () => !raiz.querySelector(".partida") });
 const motor = crearMotor(indexedDB, { cargar, cargarVersion, cargarBanco, cargarContenido, azar,
                                       almacenamiento: navigator.storage });
 let posiciones = null, imagenes = {}, disenos = {}, actual = null;

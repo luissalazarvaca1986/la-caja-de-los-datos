@@ -145,10 +145,17 @@ function indicadores(e, alExpediente) {
 // página está girada (pantalla vertical, ver estilo.css), el arrastre se
 // gira también, para que el mapa siga al dedo. Un arrastre no es un clic:
 // no elige destino.
-function arrastrable(caja) {
+//
+// «soloGirada»: arrastrar solo si la página está girada. Es para las columnas
+// de texto: en un celular en vertical, el navegador desplaza mal una caja
+// girada con el dedo, así que el juego hace ese desplazamiento él mismo; sin
+// giro, el desplazamiento nativo funciona y se deja.
+const girada = () => matchMedia("(orientation: portrait)").matches;
+// «si»: otra condición, que se mira al empezar cada arrastre.
+export function arrastrable(caja, { soloGirada = false, si = () => true } = {}) {
   let inicio = null, movido = false;
   caja.addEventListener("pointerdown", (ev) => {
-    if (ev.button !== 0) return;
+    if (ev.button !== 0 || (soloGirada && !girada()) || !si()) return;
     inicio = { x: ev.clientX, y: ev.clientY, izq: caja.scrollLeft, arriba: caja.scrollTop };
     movido = false;
   });
@@ -157,7 +164,7 @@ function arrastrable(caja) {
     let dx = ev.clientX - inicio.x, dy = ev.clientY - inicio.y;
     if (!movido && Math.hypot(dx, dy) < 5) return;
     if (!movido) { movido = true; caja.setPointerCapture(ev.pointerId); caja.classList.add("arrastrando"); }
-    if (matchMedia("(orientation: portrait)").matches) [dx, dy] = [dy, -dx];
+    if (girada()) [dx, dy] = [dy, -dx];
     caja.scrollLeft = inicio.izq - dx;
     caja.scrollTop = inicio.arriba - dy;
   });
@@ -217,6 +224,7 @@ function expediente(e, { alAnotar, alEmitir, alAnular }) {
   if (elegido) derecha.append(ficha(elegido, e, { alEmitir, alAnular }));
   lado.append(izquierda, derecha);
   caja.append(lado);
+  arrastrable(caja, { soloGirada: true });
   // La orden vigente, al pie del panel.
   if (e.orden) caja.append(el("p", `Orden de captura emitida contra ${e.orden}.`, { class: "orden-emitida" }));
   return caja;
@@ -259,13 +267,18 @@ function detalleDeTabla(t, imagen, { alVolver, esDestino, elegida }) {
   const caja = el("section", undefined, { class: "detalle-tabla", "data-detalle": t.nombre });
   const volver = el("button", undefined, { type: "button", class: "volver", title: "Volver al mapa",
                                            "aria-label": "Volver al mapa", "data-volver": "" });
-  volver.append(icono("volver", 18), el("span", "Mapa"));
+  volver.append(icono("volver", 20));
   volver.addEventListener("click", alVolver);
   const titulo = el("h3");
   if (imagen) titulo.append(el("img", undefined, { src: imagen.ruta, width: 20, height: 20, alt: "" }));
   titulo.append(el("span", t.nombre));
-  caja.append(volver, titulo, el("p", t.descripcion, { class: "detalle-descripcion" }));
-  if (esDestino) caja.append(el("p", elegida ? "Destino elegido para el próximo viaje." : "Es uno de los destinos posibles.",
+  // Cabecera (título y, a la derecha, volver) y cuerpo (todo lo demás).
+  const cabecera = el("header", undefined, { class: "detalle-cabecera" });
+  cabecera.append(titulo, volver);
+  const cuerpo = el("div", undefined, { class: "detalle-cuerpo" });
+  caja.append(cabecera, cuerpo);
+  cuerpo.append(el("p", t.descripcion, { class: "detalle-descripcion" }));
+  if (esDestino) cuerpo.append(el("p", elegida ? "Destino elegido para el próximo viaje." : "Es uno de los destinos posibles.",
                                 { class: "detalle-destino" }));
   const señala = Object.fromEntries((t.relaciones ?? []).map(r => [r.campo, `${r.tabla}.${r.campoDestino}`]));
   const tabla = el("table");
@@ -280,7 +293,7 @@ function detalleDeTabla(t, imagen, { alVolver, esDestino, elegida }) {
     fila.append(el("td", c.nombre), el("td", c.tipo), el("td", notas.join(" · ")));
     tabla.tBodies[0].append(fila);
   }
-  caja.append(tabla);
+  cuerpo.append(tabla);
   return caja;
 }
 
@@ -324,8 +337,12 @@ export async function pintarMision(raiz, e, { posiciones, imagenes, disenos = {}
     ev.currentTarget.setAttribute("aria-expanded", String(expedienteAbierto));
   }));
   raiz.replaceChildren(el("div", undefined, { class: "partida" }));
-  raiz.querySelector(".partida").append(columnaMapa, derecha);
+  // El mapa va en una zona que también lleva, abajo, el botón de viajar.
+  const zonaMapa = el("div", undefined, { class: "zona-mapa" });
+  zonaMapa.append(columnaMapa);
+  raiz.querySelector(".partida").append(zonaMapa, derecha);
   arrastrable(columnaMapa);
+  arrastrable(columnaJuego, { soloGirada: true });
 
   const elegir = (destino) => {
     elegido = destino;
@@ -403,7 +420,7 @@ export async function pintarMision(raiz, e, { posiciones, imagenes, disenos = {}
     columnaJuego.append(el("p", "Último plazo: si este viaje es el quinto encuentro y no has emitido la orden "
       + "de captura, la misión fracasa.", { class: "plazo", "data-plazo": "" }));
 
-  const reto = el("form", undefined, { class: "reto", hidden: "" });
+  const reto = el("form", undefined, { class: "reto", id: "reto", hidden: "" });
   reto.append(el("h3", "Reto"), el("p", e.pendiente.reto.enunciado));
   for (const o of e.pendiente.reto.opciones) {
     const etiqueta = el("label", undefined, { class: "opcion" });
@@ -411,7 +428,14 @@ export async function pintarMision(raiz, e, { posiciones, imagenes, disenos = {}
                     el("code", o.texto));
     reto.append(etiqueta);
   }
-  reto.append(el("button", "Viajar y responder", { type: "submit", "data-responder": "" }));
+  // El botón de viajar va abajo, sobre el mapa (siempre a la vista, sin
+  // desplazar nada), y envía el formulario del reto por su atributo «form».
+  // Solo aparece cuando hay una opción marcada.
+  const responder = el("button", undefined, { type: "submit", form: "reto", class: "boton-ir", "data-responder": "",
+                                              hidden: "", title: "Viajar y responder", "aria-label": "Viajar y responder" });
+  responder.append(icono("avion", 22), el("span", "Ir"));
+  reto.addEventListener("change", () => { responder.hidden = !reto.querySelector("input:checked"); });
+  zonaMapa.append(responder);
   reto.addEventListener("submit", (ev) => {
     ev.preventDefault();
     const marcada = reto.querySelector("input:checked");
