@@ -5,7 +5,7 @@
 // el módulo (comprobado; la norma lo deja a cada navegador).
 
 import { crearMotor } from "./motor/motor.js";
-import { pintarInicio, pintarError } from "./vista/inicio.js";
+import { pintarInicio, pintarPie, pintarError } from "./vista/inicio.js";
 import { pintarMision } from "./vista/partida.js";
 import { conSemilla } from "./partida/azar.js";
 
@@ -93,6 +93,7 @@ async function inicio(aviso = null) {
   const datos = await motor.arrancar();
   imagenes = Object.fromEntries(datos.tablas.filter(t => t.imagen).map(t => [t.nombre, t.imagen]));
   posiciones ??= await pedir("../modelo/mapa.json", "json");
+  pintarPie(document.querySelector("footer"), datos.persistente);
   pintarInicio(raiz, datos, {
     alNueva: acciones.alNueva,
     alContinuar: (id) => motor.verMision(id).then(e => mostrar(e), fallo),

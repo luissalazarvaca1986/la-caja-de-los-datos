@@ -11,10 +11,20 @@
   <script type="module" src="src/principal.js"></script>
 </head>
 <body>
-  <main>
+  <header class="cabecera-juego">
     <h1>¿Dónde en mi PC coloco mis datos?</h1>
+    <p class="contexto">Eres analista del SOC. Un ransomware se mueve por la base
+      de datos de este juego, de tabla en tabla, y tu trabajo es seguirlo por
+      su diagrama entidad-relación.</p>
+  </header>
+  <main>
     <p>Abriendo la base de datos del juego…</p>
   </main>
+  <!-- El pie: la marquesina con el aviso de la base (capítulo 16). Lo
+       escribe pintarPie al arrancar. -->
+  <footer class="pie-juego">
+    <div class="marquesina"><p class="marquesina-texto"></p></div>
+  </footer>
   <script>
     // Script clásico: este sí se ejecuta abierto desde el disco. Si el
     // navegador bloquea el módulo (Chromium lo hace), el aviso se queda; si

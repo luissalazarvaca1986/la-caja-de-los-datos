@@ -145,8 +145,7 @@ export async function pintarMision(raiz, e, { posiciones, imagenes, ultimo = nul
   let elegido = null;
   const columnaMapa = el("div", undefined, { class: "columna-mapa" });
   const columnaJuego = el("div", undefined, { class: "columna-juego" });
-  raiz.replaceChildren(el("h1", "¿Dónde en mi PC coloco mis datos?"), cabecera(e),
-    el("div", undefined, { class: "partida" }));
+  raiz.replaceChildren(cabecera(e), el("div", undefined, { class: "partida" }));
   raiz.querySelector(".partida").append(columnaMapa, columnaJuego);
 
   const elegir = (destino) => {
