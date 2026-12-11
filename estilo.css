@@ -8,7 +8,15 @@
   --marquesina: #ffd700;
   --letra-retro: "VT323", "Perfect DOS VGA 437", "Lucida Console", "Courier New", ui-monospace, monospace;
 }
-html { background: #000; }
+/* Que el navegador no agrande el texto por su cuenta: los de Android lo
+   hacen en los bloques anchos («text autosizing»), y en una pantalla
+   externa de PC el juego salía enorme. */
+html { background: #000; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* En el celular (el lado corto de la pantalla, por debajo de 600 px) la
+   resolución permite letra más pequeña: todo se mide en rem y baja a la vez. */
+@media (max-width: 600px), (max-height: 600px) {
+  html { font-size: 12px; }
+}
 body {
   /* Cabecera arriba y pie abajo, siempre a la vista: la página mide lo que
      la pantalla, y lo que no quepa se desplaza dentro del cuerpo (main). */
@@ -111,8 +119,8 @@ main:has(> .partida) { overflow: hidden; }
 }
 .expediente[hidden] { display: none; }
 .expediente h3 { margin: .5rem 0 .3rem; }
-/* El expediente, estrecho; los sospechosos y su ficha, con el resto. */
-.expediente-columnas { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); gap: 0 1.5rem; }
+/* Mitad y mitad: el expediente y los sospechosos con su ficha. */
+.expediente-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; }
 .anotaciones label { display: flex; flex-direction: column; gap: .15rem; margin: .2rem 0 .5rem; }
 .anotacion-nombre { font-weight: bold; font-size: .8rem; }
 .anotaciones select { width: 100%; }
